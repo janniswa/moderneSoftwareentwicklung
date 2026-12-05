@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 public record ComplaintCreated(
         String complaintId,
         LocalDateTime occurredAt
-) {
+) implements DomainEvent {
     public ComplaintCreated {
         if (complaintId == null || complaintId.isBlank()) {
             throw new IllegalArgumentException(

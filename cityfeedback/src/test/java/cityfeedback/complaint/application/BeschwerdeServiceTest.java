@@ -1,7 +1,11 @@
+
 package cityfeedback.complaint.application;
 
 import cityfeedback.complaint.domain.Complaint;
 import cityfeedback.complaint.infrastructure.BeschwerdeSpeicher;
+import cityfeedback.complaint.domain.DomainEvent;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +20,10 @@ class BeschwerdeServiceTest {
     @BeforeEach
     void vorbereiten() {
         speicher = new BeschwerdeSpeicher();
-        service = new BeschwerdeService(speicher);
+        service = new BeschwerdeService(
+                speicher,
+                event -> { }
+        );
     }
 
     @Test
@@ -29,8 +36,7 @@ class BeschwerdeServiceTest {
         );
 
         assertNotNull(beschwerde.getId());
-        assertEquals("Defekte Straßenlaterne",
-                beschwerde.getTitle());
+        assertEquals("Defekte Straßenlaterne", beschwerde.getTitle());
         assertTrue(speicher.findById(beschwerde.getId()).isPresent());
     }
 
@@ -88,6 +94,121 @@ class BeschwerdeServiceTest {
     @Test
     void repositoryDarfNichtNullSein() {
         assertThrows(NullPointerException.class,
-                () -> new BeschwerdeService(null));
+                () -> new BeschwerdeService(null, event -> { }));
+    }
+
+    @Test
+    void beschwerdeKannInBearbeitungGenommenWerden() {
+        Complaint beschwerde = service.beschwerdeErstellen(
+                "buerger-1",
+                "Defekte Straßenlaterne",
+                "Die Straßenlaterne funktioniert nicht.",
+                "Beleuchtung"
+        );
+
+        service.beschwerdeInBearbeitungNehmen(beschwerde.getId());
+
+        assertEquals(
+                cityfeedback.complaint.domain.ComplaintStatus.IN_PROGRESS,
+                beschwerde.getStatus()
+        );
+    }
+
+    @Test
+    void beschwerdeKannGeloestWerden() {
+        Complaint beschwerde = service.beschwerdeErstellen(
+                "buerger-1",
+                "Defekte Straßenlaterne",
+                "Die Straßenlaterne funktioniert nicht.",
+                "Beleuchtung"
+        );
+
+        service.beschwerdeLoesen(beschwerde.getId());
+
+        assertEquals(
+                cityfeedback.complaint.domain.ComplaintStatus.RESOLVED,
+                beschwerde.getStatus()
+        );
+    }
+
+    @Test
+    void erstellenEinerBeschwerdeVerarbeitetComplaintCreatedEvent() {
+
+        List<DomainEvent> verarbeiteteEvents = new ArrayList<>();
+
+        BeschwerdeService testService = new BeschwerdeService(
+            speicher,
+            verarbeiteteEvents::add
+        );
+
+        testService.beschwerdeErstellen(
+            "buerger-1",
+            "Defekte Straßenlaterne",
+            "Die Straßenlaterne funktioniert nicht.",
+            "Beleuchtung"
+        );
+
+        assertEquals(1, verarbeiteteEvents.size());
+        assertInstanceOf(
+            cityfeedback.complaint.domain.ComplaintCreated.class,
+            verarbeiteteEvents.get(0)
+        );
+    }
+
+    @Test
+    void statusAenderungVerarbeitetComplaintStatusChangedEvent() {
+
+        List<DomainEvent> verarbeiteteEvents = new ArrayList<>();
+
+        BeschwerdeService testService = new BeschwerdeService(
+            speicher,
+            verarbeiteteEvents::add
+        );
+
+        Complaint beschwerde = testService.beschwerdeErstellen(
+            "buerger-1",
+            "Defekte Straßenlaterne",
+            "Die Straßenlaterne funktioniert nicht.",
+            "Beleuchtung"
+        );
+
+        // Erstellungs-Event aus der Liste entfernen
+        verarbeiteteEvents.clear();
+
+        testService.beschwerdeInBearbeitungNehmen(beschwerde.getId());
+
+        assertEquals(1, verarbeiteteEvents.size());
+        assertInstanceOf(
+            cityfeedback.complaint.domain.ComplaintStatusChanged.class,
+            verarbeiteteEvents.get(0)
+        );
+    }
+
+    @Test
+    void loesenEinerBeschwerdeVerarbeitetStatusChangedEvent() {
+
+        List<DomainEvent> verarbeiteteEvents = new ArrayList<>();
+
+        BeschwerdeService testService = new BeschwerdeService(
+            speicher,
+            verarbeiteteEvents::add
+        );
+
+        Complaint beschwerde = testService.beschwerdeErstellen(
+            "buerger-1",
+            "Defekte Straßenlaterne",
+            "Die Straßenlaterne funktioniert nicht.",
+            "Beleuchtung"
+        );
+
+        verarbeiteteEvents.clear();
+
+        testService.beschwerdeLoesen(beschwerde.getId());
+
+        assertEquals(1, verarbeiteteEvents.size());
+        assertInstanceOf(
+            cityfeedback.complaint.domain.ComplaintStatusChanged.class,
+            verarbeiteteEvents.get(0)
+        );
     }
 }

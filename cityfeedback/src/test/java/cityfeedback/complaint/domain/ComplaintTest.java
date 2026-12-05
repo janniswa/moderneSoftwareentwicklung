@@ -9,7 +9,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertAll;
 
 class ComplaintTest {
 
@@ -80,7 +79,9 @@ class ComplaintTest {
 
         assertEquals(1, complaint.getDomainEvents().size());
 
-        ComplaintCreated event = complaint.getDomainEvents().get(0);
+        assertInstanceOf(ComplaintCreated.class, complaint.getDomainEvents().get(0));
+
+        ComplaintCreated event = (ComplaintCreated) complaint.getDomainEvents().get(0);
 
         assertEquals(complaint.getId(), event.complaintId());
         assertEquals(complaint.getCreatedAt(), event.occurredAt());
@@ -241,6 +242,71 @@ class ComplaintTest {
         complaint.resolve();
 
         assertEquals(ComplaintStatus.RESOLVED, complaint.getStatus());
+    }
+
+    @Test
+    void startProcessingErzeugtStatusChangedEvent() {
+        Complaint complaint = Complaint.create(
+            "c-1",
+            "Laterne defekt",
+            "Die Laterne ist seit Tagen aus.",
+            "Infrastruktur"
+        );
+
+        complaint.startProcessing();
+
+        assertEquals(2, complaint.getDomainEvents().size());
+
+        DomainEvent event = complaint.getDomainEvents().get(1);
+
+        assertInstanceOf(ComplaintStatusChanged.class, event);
+
+        ComplaintStatusChanged statusEvent =
+            (ComplaintStatusChanged) event;
+
+        assertEquals(complaint.getId(), statusEvent.complaintId());
+        assertEquals(ComplaintStatus.OPEN, statusEvent.oldStatus());
+        assertEquals(ComplaintStatus.IN_PROGRESS, statusEvent.newStatus());
+        assertNotNull(statusEvent.occurredAt());
+    }
+
+    @Test
+    void resolveErzeugtStatusChangedEvent() {
+        Complaint complaint = Complaint.create(
+            "c-1",
+            "Laterne defekt",
+            "Die Laterne ist seit Tagen aus.",
+            "Infrastruktur"
+        );
+
+        complaint.resolve();
+
+        assertEquals(2, complaint.getDomainEvents().size());
+
+        DomainEvent event = complaint.getDomainEvents().get(1);
+
+        assertInstanceOf(ComplaintStatusChanged.class, event);
+
+        ComplaintStatusChanged statusEvent =
+            (ComplaintStatusChanged) event;
+
+        assertEquals(ComplaintStatus.OPEN, statusEvent.oldStatus());
+        assertEquals(ComplaintStatus.RESOLVED, statusEvent.newStatus());
+    }
+
+    @Test
+    void statusAenderungenErzeugenJeweilsEinEigenesEvent() {
+        Complaint complaint = Complaint.create(
+            "c-1",
+            "Laterne defekt",
+            "Die Laterne ist seit Tagen aus.",
+            "Infrastruktur"
+        );
+
+        complaint.startProcessing();
+        complaint.resolve();
+
+        assertEquals(3, complaint.getDomainEvents().size());
     }
 
     @Test

@@ -4,6 +4,7 @@ package cityfeedback.complaint.domain;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.ArrayList;
 
 public class Complaint {
 
@@ -14,8 +15,7 @@ public class Complaint {
     private final String category;
     private ComplaintStatus status;
     private final LocalDateTime createdAt;
-
-    private final List<ComplaintCreated> domainEvents;
+    private final List<DomainEvent> domainEvents;
 
     private Complaint(String id, String citizenId, String title,
                       String description, String category) {
@@ -28,8 +28,9 @@ public class Complaint {
         this.status = ComplaintStatus.OPEN;
         this.createdAt = LocalDateTime.now();
 
-        this.domainEvents = List.of(
-                new ComplaintCreated(this.id, this.createdAt)
+        this.domainEvents = new ArrayList<>();
+        this.domainEvents.add(
+            new ComplaintCreated(this.id, this.createdAt)
         );
     }
 
@@ -70,21 +71,31 @@ public class Complaint {
     public void startProcessing() {
         if (status != ComplaintStatus.OPEN) {
             throw new IllegalStateException(
-                    "Nur offene Beschwerden können in Bearbeitung genommen werden."
+                "Nur offene Beschwerden können in Bearbeitung genommen werden."
             );
         }
 
+        ComplaintStatus oldStatus = status;
         status = ComplaintStatus.IN_PROGRESS;
+
+        domainEvents.add(new ComplaintStatusChanged(
+            id, oldStatus, status, LocalDateTime.now()
+        ));
     }
 
     public void resolve() {
         if (status == ComplaintStatus.RESOLVED) {
             throw new IllegalStateException(
-                    "Die Beschwerde ist bereits gelöst."
+                "Die Beschwerde ist bereits gelöst."
             );
         }
 
+        ComplaintStatus oldStatus = status;
         status = ComplaintStatus.RESOLVED;
+
+        domainEvents.add(new ComplaintStatusChanged(
+            id, oldStatus, status, LocalDateTime.now()
+        ));
     }
 
     public String getId() {
@@ -115,7 +126,11 @@ public class Complaint {
         return createdAt;
     }
 
-    public List<ComplaintCreated> getDomainEvents() {
-        return domainEvents;
+    public List<DomainEvent> getDomainEvents() {
+        return List.copyOf(domainEvents);
+    }
+
+    public void clearDomainEvents() {
+        domainEvents.clear();
     }
 }

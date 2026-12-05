@@ -1048,3 +1048,118 @@ Durch die Untersuchung der Softwaremetriken habe ich gelernt, wie Kennzahlen wie
 
 Bei der Entwicklung des Frontends hat uns der Einsatz von ChatGPT besonders bei der schrittweisen Implementierung und der Anbindung an das bestehende Java-Backend unterstützt. Dadurch konnte ich auch ohne lokale Entwicklungsumgebung eine funktionierende Webanwendung über GitHub und GitHub Codespaces erstellen.
 Die erneute Coverage-Analyse zeigte, dass durch die Erweiterung des Backends die gesamte Testabdeckung zunächst deutlich gesunken war. Mithilfe zusätzlicher HTTP-Integrationstests konnte sie anschließend auf 90,11 % erhöht werden. Dadurch wurde mir deutlich, wie hilfreich Softwaremetriken bei der Identifikation von Schwachstellen sind. Gleichzeitig zeigte sich, dass LLM-generierter Code nicht ungeprüft übernommen werden sollte. Beispielsweise mussten die Validierungsregeln und Statusbezeichnungen zwischen Frontend und Backend nachträglich angepasst werden. Auch ein erfolgreicher CI-Build ersetzt keine manuellen Tests der Benutzeroberfläche. Insgesamt hat der LLM-Einsatz die Entwicklung erleichtert, während automatisierte Tests, Metriken und manuelle Überprüfungen zur Qualitätssicherung beigetragen haben.
+
+
+# Übung 6 - Projektweiterentwicklung und Aspect Oriented Programming (AOP) 
+## 01 Backend-Weiterentwicklung
+
+### 1. Ziel der Aufgabe
+
+Ziel dieser Aufgabe war es, die Backend-Funktionalität von CityFeedback weiterzuentwickeln. Dazu sollten Domain-Events implementiert, die Repository-Anbindung genutzt, Events verarbeitet und der Service-Layer erweitert werden. Außerdem sollten die umgesetzten Funktionen durch Unit-Tests überprüft werden.
+
+### 2. Implementierung der Domain-Events
+
+Für die Kommunikation wichtiger Ereignisse innerhalb der Fachlogik wurden Domain-Events eingeführt.
+
+Dazu wurde die Datei `DomainEvent.java` erstellt. Sie enthält ein gemeinsames Interface, das als Grundlage für die verschiedenen Domain-Events dient.
+
+Es wurden zwei konkrete Events implementiert:
+
+- **ComplaintCreated:** Wird erzeugt, wenn eine neue Beschwerde erstellt wird. Das Event enthält die Beschwerde-ID und den Zeitpunkt des Ereignisses.
+- **ComplaintStatusChanged:** Wird erzeugt, wenn sich der Status einer Beschwerde ändert. Das Event enthält die Beschwerde-ID, den alten Status, den neuen Status und den Ereigniszeitpunkt.
+
+Die Datei `Complaint.java` wurde erweitert, sodass sie diese Events bei der Erstellung einer Beschwerde und bei Statusänderungen erzeugt. Die erzeugten Events werden zunächst in einer Liste gesammelt. Über `getDomainEvents()` können sie abgerufen werden. Die Methode `clearDomainEvents()` ermöglicht es, bereits verarbeitete Events zu entfernen.
+
+### 3. Event-Handling
+
+Für die Verarbeitung der Domain-Events wurde im Application-Bereich das Interface `DomainEventHandler.java` erstellt.
+
+Die konkrete Verarbeitung übernimmt die Datei `LoggingDomainEventHandler.java`. Sie erkennt die beiden implementierten Event-Typen und gibt eine entsprechende Meldung in der Konsole aus.
+
+Dadurch werden die Ereignisse nicht nur innerhalb des Domain-Modells erzeugt, sondern auch vom Application-Bereich verarbeitet.
+
+### 4. Erweiterung des Service-Layers
+
+Die Datei `BeschwerdeService.java` wurde erweitert.
+
+Der Service erhält nun neben dem `ComplaintRepository` auch einen `DomainEventHandler` über den Konstruktor.
+
+Folgende Funktionen sind vorhanden:
+
+- Neue Beschwerden erstellen und im Repository speichern.
+- Alle gespeicherten Beschwerden abrufen.
+- Eine bestimmte Beschwerde anhand ihrer ID suchen.
+- Eine Beschwerde in Bearbeitung nehmen.
+- Eine Beschwerde lösen.
+- Die bei den Vorgängen erzeugten Domain-Events verarbeiten.
+
+Nach einer Änderung wird die Beschwerde gespeichert und anschließend werden die gesammelten Events an den Event-Handler weitergegeben. Nach erfolgreicher Verarbeitung werden die Events aus der Liste entfernt.
+
+Die Repository-Anbindung erfolgt weiterhin über das Interface `ComplaintRepository`. Als konkrete Implementierung wird `BeschwerdeSpeicher` verwendet. Dabei handelt es sich um einen In-Memory-Speicher, sodass die Daten während der Laufzeit verfügbar sind, aber nicht dauerhaft in einer Datenbank gespeichert werden.
+
+### 5. Anpassung der Server-Anbindung
+
+In der Datei `BeschwerdeServer.java` wurde die Erstellung des Service angepasst.
+
+Beim Start des Servers werden nun ein `BeschwerdeSpeicher` und ein `LoggingDomainEventHandler` an den `BeschwerdeService` übergeben. Dadurch sind Repository und Event-Verarbeitung miteinander verbunden.
+
+### 6. Unit-Tests
+
+Die bestehenden Tests wurden erweitert und neue Tests hinzugefügt.
+
+Unter anderem werden folgende Funktionen überprüft:
+
+- Erstellung und Speicherung einer Beschwerde.
+- Abruf aller Beschwerden und Suche anhand der ID.
+- Behandlung ungültiger Eingaben.
+- Änderung des Beschwerdestatus.
+- Erzeugung des Events `ComplaintCreated`.
+- Erzeugung des Events `ComplaintStatusChanged` bei Statusänderungen.
+- Verarbeitung der Events durch den Service.
+- Ausgabe der Events durch den `LoggingDomainEventHandler`.
+- Verhalten bei einem unbekannten Event.
+
+Die bereits vorhandenen Tests für den `BeschwerdeSpeicher` wurden beibehalten.
+
+### 7. Testergebnisse und Testabdeckung
+
+Nach der Implementierung wurden die Tests mit folgendem Maven-Befehl ausgeführt:
+
+`mvn clean verify`
+
+Der Build wurde erfolgreich abgeschlossen.
+
+Der JaCoCo-Bericht zeigt für den Application-Bereich folgende Ergebnisse:
+
+| Datei | Instruction Coverage | Branch Coverage |
+|---|---:|---:|
+| `BeschwerdeService` | 90 % | 100 % |
+| `LoggingDomainEventHandler` | 100 % | 100 % |
+| **Gesamt Application** | **92 %** | **100 %** |
+
+Der `LoggingDomainEventHandler` ist vollständig durch Tests abgedeckt. Beim `BeschwerdeService` sind ebenfalls alle Verzweigungen getestet. Die verbleibende Lücke bei der Instruction Coverage betrifft nicht vollständig ausgeführte Anweisungen.
+
+### 8. Fazit
+
+Die Backend-Weiterentwicklung wurde erfolgreich umgesetzt. Die beiden Domain-Events ermöglichen es, wichtige Vorgänge wie die Erstellung und Statusänderung einer Beschwerde zu erfassen. Durch den Event-Handler werden diese Ereignisse verarbeitet und protokolliert.
+
+Der Service-Layer verbindet nun die Fachlogik mit dem Repository und der Event-Verarbeitung. Die erweiterten Unit-Tests überprüfen die zentralen Funktionen. Der erfolgreiche Maven-Build und die JaCoCo-Ergebnisse bestätigen, dass die implementierten Funktionen erfolgreich getestet werden konnten.
+
+## 02 Frontend-Weiterentwicklung
+
+---insert content here---
+
+## 03 Aspect Oriented Programming
+
+### 03a Konzept
+
+---insert content here---
+
+### 03b Analyse
+
+---insert content here---
+
+### 03c AOP Integration
+
+---insert content here---
+

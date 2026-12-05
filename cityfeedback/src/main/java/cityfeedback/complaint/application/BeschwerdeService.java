@@ -1,21 +1,27 @@
+
 package cityfeedback.complaint.application;
 
 import cityfeedback.complaint.domain.Complaint;
 import cityfeedback.complaint.domain.repository.ComplaintRepository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.Objects;
+import java.util.Optional;
 
 public class BeschwerdeService {
 
     private final ComplaintRepository repository;
+    private final DomainEventHandler eventHandler;
 
-    public BeschwerdeService(ComplaintRepository repository) {
+    public BeschwerdeService(
+            ComplaintRepository repository,
+            DomainEventHandler eventHandler) {
+
         this.repository = Objects.requireNonNull(repository);
+        this.eventHandler = Objects.requireNonNull(eventHandler);
     }
 
-    // Neue Beschwerde erstellen und speichern
+    // Neue Beschwerde erstellen, speichern und Events verarbeiten
     public Complaint beschwerdeErstellen(
             String buergerId,
             String titel,
@@ -23,13 +29,12 @@ public class BeschwerdeService {
             String kategorie) {
 
         Complaint beschwerde = Complaint.create(
-                buergerId,
-                titel,
-                beschreibung,
-                kategorie
+                buergerId, titel, beschreibung, kategorie
         );
 
         repository.save(beschwerde);
+        verarbeiteEvents(beschwerde);
+
         return beschwerde;
     }
 
@@ -41,5 +46,45 @@ public class BeschwerdeService {
     // Eine bestimmte Beschwerde suchen
     public Optional<Complaint> beschwerdeFinden(String id) {
         return repository.findById(id);
+    }
+
+    // Beschwerde in Bearbeitung nehmen
+    public void beschwerdeInBearbeitungNehmen(String id) {
+
+        Complaint beschwerde = repository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Beschwerde wurde nicht gefunden."
+                        )
+                );
+
+        beschwerde.startProcessing();
+        repository.save(beschwerde);
+        verarbeiteEvents(beschwerde);
+    }
+
+    // Beschwerde lösen
+    public void beschwerdeLoesen(String id) {
+
+        Complaint beschwerde = repository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Beschwerde wurde nicht gefunden."
+                        )
+                );
+
+        beschwerde.resolve();
+        repository.save(beschwerde);
+        verarbeiteEvents(beschwerde);
+    }
+
+    // Domain-Events verarbeiten
+    private void verarbeiteEvents(Complaint complaint) {
+
+        for (var event : complaint.getDomainEvents()) {
+           eventHandler.handle(event);
+        }
+
+        complaint.clearDomainEvents();
     }
 }

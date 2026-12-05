@@ -2,6 +2,7 @@
 package cityfeedback.complaint.api;
 
 import cityfeedback.complaint.application.BeschwerdeService;
+import cityfeedback.complaint.application.LoggingDomainEventHandler;
 import cityfeedback.complaint.domain.Complaint;
 import cityfeedback.complaint.infrastructure.BeschwerdeSpeicher;
 import com.sun.net.httpserver.HttpExchange;
@@ -29,8 +30,10 @@ public static void main(String[] args) throws IOException {
 
 static HttpServer starteServer(int port) throws IOException {
 
-    BeschwerdeService service =
-            new BeschwerdeService(new BeschwerdeSpeicher());
+    BeschwerdeService service = new BeschwerdeService(
+        new BeschwerdeSpeicher(),
+        new LoggingDomainEventHandler()
+    );
 
     HttpServer server = HttpServer.create(
             new InetSocketAddress(port), 0
