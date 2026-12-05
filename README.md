@@ -1161,5 +1161,100 @@ Der Service-Layer verbindet nun die Fachlogik mit dem Repository und der Event-V
 
 ### 03c AOP Integration
 
----insert content here---
+#### 1. Ziel der Aufgabe
+
+Ziel dieser Aufgabe war die Implementierung eines AOP-Aspects (Aspect-Oriented Programming), um wiederkehrende Funktionalität außerhalb der eigentlichen Geschäftslogik umzusetzen.
+
+Als Beispiel wurde ein `LoggingAspect` implementiert. Dieser protokolliert Methodenaufrufe im Service-Layer und erfasst auftretende Fehler.
+
+#### 2. Einbindung von Spring AOP
+
+Da das bestehende Projekt bisher keine AOP-Bibliotheken verwendet hat, wurden in der Datei `pom.xml` zusätzliche Abhängigkeiten ergänzt:
+
+- `spring-context`
+- `spring-aop`
+- `aspectjweaver`
+
+Dadurch konnten Spring AOP und die AspectJ-Annotationen verwendet werden.
+
+#### 3. Spring-Konfiguration
+
+Die Datei `AopConfig.java` wurde neu erstellt.
+
+Sie enthält die Spring-Konfiguration für die Anwendung. Mit `@Configuration` wird die Datei als Konfigurationsdatei gekennzeichnet.
+
+Die Annotation `@EnableAspectJAutoProxy` aktiviert die AOP-Unterstützung. Über `@Bean` werden das Repository, der Domain-Event-Handler und der `BeschwerdeService` von Spring verwaltet.
+
+Dadurch wird der Service nicht mehr direkt mit `new` im Server erstellt, sondern über den Spring-Kontext bezogen. So können die Methodenaufrufe durch den AOP-Proxy abgefangen werden.
+
+#### 4. Implementierung des LoggingAspect
+
+Die Datei `LoggingAspect.java` wurde neu erstellt.
+
+Der Aspect verwendet folgende Annotationen:
+
+- `@Aspect`: Kennzeichnet die Datei als Aspect.
+- `@Component`: Registriert den Aspect bei Spring.
+- `@Before`: Führt eine Protokollierung vor dem Aufruf einer Service-Methode aus.
+- `@AfterThrowing`: Führt eine Protokollierung aus, wenn eine Service-Methode eine Exception auslöst.
+
+Der Pointcut ist auf alle Methoden des `BeschwerdeService` ausgerichtet.
+
+Bei einem normalen Methodenaufruf wird der Methodenname in der Konsole ausgegeben. Tritt während der Ausführung ein Fehler auf, werden der Methodenname und die Fehlermeldung protokolliert.
+
+#### 5. Anpassung der Server-Anbindung
+
+Die Datei `BeschwerdeServer.java` wurde angepasst.
+
+Der Spring-Kontext wird beim Start der Anwendung mit `AnnotationConfigApplicationContext` erstellt. Anschließend wird der `BeschwerdeService` aus dem Spring-Kontext abgerufen.
+
+Mit `registerShutdownHook()` wird sichergestellt, dass der Spring-Kontext beim Beenden der Anwendung automatisch geschlossen wird.
+
+Der bisherige HTTP-Server konnte beibehalten werden.
+
+#### 6. Durchführung und Ergebnisse der Tests
+
+Die Implementierung wurde zunächst mit `mvn test` und anschließend durch einen manuellen Funktionstest überprüft.
+
+**Test 1: Normale Methodenaufrufe**
+
+Beim Aufrufen der Benutzeroberfläche und beim Erstellen einer Beschwerde erschienen unter anderem folgende Meldungen:
+
+- `AOP-Logging: Methode wird aufgerufen: alleBeschwerden`
+- `AOP-Logging: Methode wird aufgerufen: beschwerdeErstellen`
+
+Damit wurde nachgewiesen, dass `@Before` korrekt ausgeführt wird.
+
+**Test 2: Fehlerbehandlung**
+
+Für den Test wurde direkt über den Service eine Beschwerde mit einem leeren Titel erstellt. Dadurch wurde eine `IllegalArgumentException` ausgelöst.
+
+Die Konsole zeigte folgende Meldung:
+
+`AOP-Logging: FEHLER in Methode beschwerdeErstellen: java.lang.IllegalArgumentException: Titel darf nicht leer sein.`
+
+Damit wurde auch die Funktion von `@AfterThrowing` erfolgreich überprüft.
+
+**Ergebnis:** Beide Advice-Arten funktionieren wie vorgesehen. Die normale Backend-Funktionalität und das bisherige Domain-Event-Handling blieben erhalten.
+
+#### 7. Verwendung von LLM bei der Implementierung
+
+Bei der Umsetzung wurde Claude unterstützend eingesetzt:
+
+- Unterstützung bei der Auswahl einer geeigneten AOP-Technologie für das bestehende Java-Projekt.
+- Hilfe bei der Einbindung der notwendigen Spring- und AspectJ-Abhängigkeiten.
+- Unterstützung bei der Erstellung der Spring-Konfiguration in `AopConfig.java`.
+- Vorschläge zur Implementierung des `LoggingAspect` mit `@Before` und `@AfterThrowing`.
+- Hilfe bei der Fehlersuche, insbesondere bei der Aktivierung des Spring-AOP-Proxys und beim Testen der Fehlerprotokollierung.
+- Unterstützung bei der Behebung von Warnungen in Visual Studio Code.
+
+Die vorgeschlagenen Änderungen wurden schrittweise übernommen und durch Maven-Builds sowie manuelle Tests überprüft.
+
+#### 8. Fazit
+
+Der `LoggingAspect` wurde erfolgreich implementiert und in die bestehende Anwendung integriert.
+
+Durch den Einsatz von AOP kann die Protokollierung unabhängig von der eigentlichen Geschäftslogik umgesetzt werden. Die Methodenaufrufe und auftretenden Fehler werden zentral erfasst, ohne dass dafür zusätzlicher Logging-Code in die einzelnen Methoden des `BeschwerdeService` eingebaut werden muss.
+
+Die manuellen Tests haben bestätigt, dass sowohl `@Before` als auch `@AfterThrowing` korrekt funktionieren.
 

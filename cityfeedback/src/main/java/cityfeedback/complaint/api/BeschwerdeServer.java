@@ -1,12 +1,12 @@
 
 package cityfeedback.complaint.api;
 
+import cityfeedback.complaint.application.AopConfig;
 import cityfeedback.complaint.application.BeschwerdeService;
-import cityfeedback.complaint.application.LoggingDomainEventHandler;
 import cityfeedback.complaint.domain.Complaint;
-import cityfeedback.complaint.infrastructure.BeschwerdeSpeicher;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -18,6 +18,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
 public class BeschwerdeServer {
 
     
@@ -28,12 +30,14 @@ public static void main(String[] args) throws IOException {
     System.out.println("CityFeedback läuft auf Port 8080");
 }
 
+@SuppressWarnings("resource")
 static HttpServer starteServer(int port) throws IOException {
 
-    BeschwerdeService service = new BeschwerdeService(
-        new BeschwerdeSpeicher(),
-        new LoggingDomainEventHandler()
-    );
+    var context = new AnnotationConfigApplicationContext(AopConfig.class);
+        context.registerShutdownHook();
+
+    BeschwerdeService service = context.getBean(BeschwerdeService.class);
+
 
     HttpServer server = HttpServer.create(
             new InetSocketAddress(port), 0
