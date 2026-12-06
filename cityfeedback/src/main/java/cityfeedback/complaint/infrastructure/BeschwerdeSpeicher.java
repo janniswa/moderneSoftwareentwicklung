@@ -2,8 +2,6 @@ package cityfeedback.complaint.infrastructure;
 
 import cityfeedback.complaint.domain.Complaint;
 import cityfeedback.complaint.domain.repository.ComplaintRepository;
-
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -36,6 +34,6 @@ public class BeschwerdeSpeicher implements ComplaintRepository {
 
     @Override
     public List<Complaint> findAll() {
-        return new ArrayList<>(beschwerden.values());
+        return beschwerden.values().stream().toList();
     }
 }

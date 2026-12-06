@@ -1258,3 +1258,285 @@ Durch den Einsatz von AOP kann die Protokollierung unabhängig von der eigentlic
 
 Die manuellen Tests haben bestätigt, dass sowohl `@Before` als auch `@AfterThrowing` korrekt funktionieren.
 
+# Übung 7: Funktionale Programmierkonzepte in der Projektentwicklung 
+
+## 01: Analyse des eigenen Codes
+
+### 1. Ziel der Analyse
+
+Im Rahmen dieser Aufgabe wurde der bestehende Java-Code des Projekts CityFeedback auf Möglichkeiten zur Anwendung funktionaler Programmierkonzepte untersucht.
+
+Dabei wurden drei Stellen identifiziert, an denen insbesondere die Stream API, funktionale Interfaces und Method References eingesetzt werden können. Ziel der geplanten Überarbeitungen ist es, den Code übersichtlicher und deklarativer zu gestalten und den manuellen Verwaltungsaufwand zu reduzieren.
+
+### 2. Identifizierte Stelle 1: Verarbeitung von Domain-Events
+
+**Datei:** `BeschwerdeService.java`
+
+#### Aktueller Code
+
+In der Methode `verarbeiteEvents()` werden die Domain-Events aktuell mit einer klassischen for-Schleife verarbeitet:
+
+```java
+for (var event : complaint.getDomainEvents()) {
+    eventHandler.handle(event);
+}
+```
+
+#### Geplante Überarbeitung
+
+Die Schleife soll durch die `forEach()`-Methode und eine Method Reference ersetzt werden:
+
+```java
+complaint.getDomainEvents()
+        .forEach(eventHandler::handle);
+```
+
+#### Erwartete Verbesserungen
+
+- Kürzerer und übersichtlicherer Code.
+- Verwendung einer Method Reference (`eventHandler::handle`).
+- Nutzung des funktionalen Interfaces `Consumer` durch `forEach()`.
+- Deklarative Beschreibung der Event-Verarbeitung.
+
+### 3. Identifizierte Stelle 2: Abruf aller Beschwerden
+
+**Datei:** `BeschwerdeSpeicher.java`
+
+#### Aktueller Code
+
+Die Methode `findAll()` erstellt momentan eine neue Liste aus allen gespeicherten Beschwerden:
+
+```java
+@Override
+public List<Complaint> findAll() {
+    return new ArrayList<>(beschwerden.values());
+}
+```
+
+#### Geplante Überarbeitung
+
+Die Erstellung der Liste soll mithilfe der Stream API erfolgen:
+
+```java
+@Override
+public List<Complaint> findAll() {
+    return beschwerden.values().stream().toList();
+}
+```
+
+#### Erwartete Verbesserungen
+
+- Anwendung der Stream API zur Verarbeitung der gespeicherten Beschwerden.
+- Deklarative Umwandlung der Sammlung in eine Liste.
+- Kompaktere Implementierung.
+- Die zurückgegebene Liste ist unveränderlich, wodurch unbeabsichtigte Änderungen durch aufrufende Stellen verhindert werden.
+
+Dabei ist zu beachten, dass sich die Rückgabeliste gegenüber der bisherigen veränderbaren `ArrayList` anders verhält.
+
+### 4. Identifizierte Stelle 3: Verarbeitung der Formulardaten
+
+**Datei:** `BeschwerdeServer.java`
+
+#### Aktueller Code
+
+In der Methode `leseFormular()` werden die einzelnen Formulareinträge aktuell mit einer for-Schleife verarbeitet und in einer Map gespeichert:
+
+```java
+for (String eintrag : text.split("&")) {
+
+    String[] teil = eintrag.split("=", 2);
+
+    String schluessel = URLDecoder.decode(
+            teil[0], StandardCharsets.UTF_8);
+
+    String wert = URLDecoder.decode(
+            teil.length > 1 ? teil[1] : "",
+            StandardCharsets.UTF_8);
+
+    felder.put(schluessel, wert);
+}
+```
+
+#### Geplante Überarbeitung
+
+Die Verarbeitung soll mithilfe der Stream API und `Collectors.toMap()` umgesetzt werden:
+
+```java
+Map<String, String> felder = Arrays.stream(text.split("&"))
+        .map(eintrag -> eintrag.split("=", 2))
+        .collect(Collectors.toMap(
+                teil -> URLDecoder.decode(
+                        teil[0], StandardCharsets.UTF_8),
+                teil -> URLDecoder.decode(
+                        teil.length > 1 ? teil[1] : "",
+                        StandardCharsets.UTF_8),
+                (alterWert, neuerWert) -> neuerWert
+        ));
+```
+
+#### Erwartete Verbesserungen
+
+- Nutzung der Stream API zur Verarbeitung der Formulareinträge.
+- Deklarative Transformation der einzelnen Einträge.
+- Verwendung von `Collectors.toMap()` zur Erstellung der Ergebnis-Map.
+- Weniger manueller Verwaltungsaufwand durch den Wegfall der Schleife.
+
+Der Merge-Parameter stellt sicher, dass bei mehrfach vorkommenden Schlüsseln weiterhin der zuletzt gelesene Wert übernommen wird.
+
+### 5. Zusammenfassung
+
+Bei der Analyse des CityFeedback-Projekts wurden drei geeignete Stellen für die Anwendung funktionaler Programmierkonzepte gefunden:
+
+1. Verarbeitung von Domain-Events im `BeschwerdeService.java` mithilfe von `forEach()` und einer Method Reference.
+2. Abruf der Beschwerden im `BeschwerdeSpeicher.java` mithilfe der Stream API.
+3. Verarbeitung der Formulardaten im `BeschwerdeServer.java` mithilfe von Streams und `Collectors.toMap()`.
+
+Die geplanten Änderungen sollen die Lesbarkeit verbessern, den Code kompakter gestalten und funktionale Konzepte stärker in das bestehende Java-Projekt integrieren.
+
+Die tatsächliche Umsetzung und Überprüfung durch Tests erfolgt im Rahmen von Aufgabe 2.
+
+## 02: Implementierung funktionaler Konzepte
+
+### 1. Ziel
+
+In dieser Aufgabe wurden funktionale Programmierkonzepte in das bestehende Java-Projekt CityFeedback integriert. Ziel war es, vorhandenen Code deklarativer, kompakter und besser lesbar zu gestalten.
+
+Die Änderungen wurden mit JUnit-Tests überprüft.
+
+### 2. Umgesetzte Änderungen
+
+#### 2.1 Method Reference und forEach – BeschwerdeService.java
+
+**Vorher:**
+```java
+for (var event : complaint.getDomainEvents()) {
+    eventHandler.handle(event);
+}
+```
+
+**Nachher:**
+```java
+complaint.getDomainEvents()
+        .forEach(eventHandler::handle);
+```
+
+Die klassische for-Schleife wurde durch `forEach()` und eine Methodenreferenz ersetzt. Dadurch wird die Verarbeitung der Domain Events kürzer und deklarativer.
+
+Die Methodenreferenz `eventHandler::handle` übergibt jedes Event direkt an die entsprechende Methode.
+
+#### 2.2 Stream API – BeschwerdeSpeicher.java
+
+**Vorher:**
+```java
+return new ArrayList<>(beschwerden.values());
+```
+
+**Nachher:**
+```java
+return beschwerden.values().stream().toList();
+```
+
+Die Werte der Map werden nun mithilfe der Stream API in eine Liste umgewandelt.
+
+Dadurch wird der Code kompakter. Außerdem entfällt der zusätzliche Import von `ArrayList`.
+
+Zu beachten ist, dass `toList()` eine nicht veränderbare Liste zurückgibt.
+
+#### 2.3 Stream API und Collectors – BeschwerdeServer.java
+
+**Vorher:**
+```java
+Map<String, String> felder = new HashMap<>();
+
+for (String eintrag : text.split("&")) {
+    String[] teil = eintrag.split("=", 2);
+
+    String schluessel = URLDecoder.decode(
+            teil[0], StandardCharsets.UTF_8);
+
+    String wert = URLDecoder.decode(
+            teil.length > 1 ? teil[1] : "",
+            StandardCharsets.UTF_8);
+
+    felder.put(schluessel, wert);
+}
+```
+
+**Nachher:**
+```java
+return Arrays.stream(text.split("&"))
+        .map(eintrag -> eintrag.split("=", 2))
+        .collect(Collectors.toMap(
+                teil -> URLDecoder.decode(
+                        teil[0], StandardCharsets.UTF_8),
+                teil -> URLDecoder.decode(
+                        teil.length > 1 ? teil[1] : "",
+                        StandardCharsets.UTF_8),
+                (alterWert, neuerWert) -> neuerWert
+        ));
+```
+
+Die Verarbeitung der Formulardaten wurde auf die Stream API umgestellt.
+
+- `Arrays.stream()` erzeugt einen Stream aus den Formulareinträgen.
+- `map()` zerlegt die Einträge in Schlüssel und Werte.
+- `Collectors.toMap()` erstellt daraus die Map.
+
+Die Merge-Funktion stellt sicher, dass bei mehrfach vorkommenden Schlüsseln weiterhin der letzte Wert übernommen wird.
+
+#### 2.4 Funktionale Schnittstelle – DomainEventHandler.java
+
+Die Schnittstelle wurde mit der Annotation `@FunctionalInterface` gekennzeichnet.
+
+```java
+@FunctionalInterface
+public interface DomainEventHandler {
+
+    void handle(DomainEvent event);
+}
+```
+
+Die Annotation kennzeichnet die Schnittstelle ausdrücklich als funktionale Schnittstelle. Sie besitzt genau eine abstrakte Methode und kann deshalb mit Lambda-Ausdrücken und Methodenreferenzen verwendet werden.
+
+Der Compiler überprüft außerdem, ob die Bedingungen für eine funktionale Schnittstelle erfüllt sind.
+
+#### 2.5 Optional – BeschwerdeService.java und BeschwerdeSpeicher.java
+
+`Optional<Complaint>` wurde bereits in der bestehenden Implementierung verwendet und im Rahmen dieser Aufgabe beibehalten.
+
+Beispiel aus `BeschwerdeSpeicher.java`:
+
+```java
+@Override
+public Optional<Complaint> findById(String id) {
+    if (id == null) {
+        return Optional.empty();
+    }
+
+    return Optional.ofNullable(beschwerden.get(id));
+}
+```
+
+Auch im `BeschwerdeService.java` wird `Optional<Complaint>` bei der Suche nach Beschwerden verwendet.
+
+Dadurch können möglicherweise nicht vorhandene Beschwerden behandelt werden, ohne direkt mit `null` arbeiten zu müssen.
+
+### 3. Tests und Ergebnis
+
+Nach den Änderungen wurden die Tests mit folgendem Maven-Befehl ausgeführt:
+
+```bash
+mvn test
+```
+
+Alle Tests wurden erfolgreich ausgeführt.
+
+Damit konnten die funktionalen Programmierkonzepte erfolgreich in das CityFeedback-Projekt integriert werden.
+
+### 4. Fazit
+
+Durch die Verwendung der Stream API, von Methodenreferenzen und funktionalen Schnittstellen konnte der bestehende Code an mehreren Stellen kompakter und deklarativer gestaltet werden.
+
+Die bereits vorhandene Verwendung von `Optional` unterstützt zusätzlich einen sicheren Umgang mit möglicherweise fehlenden Werten.
+
+Die Änderungen wurden schrittweise vorgenommen und nach jeder Anpassung durch Tests überprüft.

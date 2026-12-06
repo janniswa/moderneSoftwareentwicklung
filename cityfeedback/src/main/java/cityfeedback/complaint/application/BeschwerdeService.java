@@ -80,10 +80,8 @@ public class BeschwerdeService {
 
     // Domain-Events verarbeiten
     private void verarbeiteEvents(Complaint complaint) {
-
-        for (var event : complaint.getDomainEvents()) {
-           eventHandler.handle(event);
-        }
+        complaint.getDomainEvents()
+            .forEach(eventHandler::handle);
 
         complaint.clearDomainEvents();
     }

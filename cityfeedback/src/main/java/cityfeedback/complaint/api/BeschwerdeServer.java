@@ -13,7 +13,7 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -148,7 +148,6 @@ static HttpServer starteServer(int port) throws IOException {
         return server;
     }
 
-
     // Formulardaten auslesen
     private static Map<String, String> leseFormular(
             HttpExchange exchange) throws IOException {
@@ -160,23 +159,17 @@ static HttpServer starteServer(int port) throws IOException {
         }
 
         String text = new String(daten, StandardCharsets.UTF_8);
-        Map<String, String> felder = new HashMap<>();
 
-        for (String eintrag : text.split("&")) {
-
-            String[] teil = eintrag.split("=", 2);
-
-            String schluessel = URLDecoder.decode(
-                    teil[0], StandardCharsets.UTF_8);
-
-            String wert = URLDecoder.decode(
-                    teil.length > 1 ? teil[1] : "",
-                    StandardCharsets.UTF_8);
-
-            felder.put(schluessel, wert);
-        }
-
-        return felder;
+        return Arrays.stream(text.split("&"))
+            .map(eintrag -> eintrag.split("=", 2))
+            .collect(Collectors.toMap(
+                    teil -> URLDecoder.decode(
+                            teil[0], StandardCharsets.UTF_8),
+                    teil -> URLDecoder.decode(
+                            teil.length > 1 ? teil[1] : "",
+                            StandardCharsets.UTF_8),
+                    (alterWert, neuerWert) -> neuerWert
+            ));
     }
 
     // Beschwerde in JSON umwandeln
