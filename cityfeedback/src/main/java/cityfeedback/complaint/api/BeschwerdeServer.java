@@ -95,7 +95,68 @@ static HttpServer starteServer(int port) throws IOException {
             }
         });
 
-        
+        // Bearbeitungsstatus einer Beschwerde ändern
+        server.createContext("/api/beschwerden/status", exchange -> {
+            try {
+                if (!"POST".equals(exchange.getRequestMethod())) {
+                    exchange.getResponseHeaders().set("Allow", "POST");
+                    sendeAntwort(exchange, 405,
+                            "{\"fehler\":\"Methode nicht erlaubt\"}");
+                    return;
+                }
+
+                String typ = exchange.getRequestHeaders()
+                        .getFirst("Content-Type");
+
+                if (typ == null || !typ.toLowerCase(Locale.ROOT)
+                        .startsWith("application/x-www-form-urlencoded")) {
+                    sendeAntwort(exchange, 415,
+                            "{\"fehler\":\"Formulardaten erwartet\"}");
+                    return;
+                }
+
+                Map<String, String> felder = leseFormular(exchange);
+
+                String id = felder.get("id");
+                String status = felder.get("status");
+
+                if (id == null || id.isBlank()) {
+                    throw new IllegalArgumentException(
+                            "Beschwerde-ID fehlt.");
+                }
+
+                if (service.beschwerdeFinden(id).isEmpty()) {
+                    sendeAntwort(exchange, 404,
+                            "{\"fehler\":\"Beschwerde wurde nicht gefunden.\"}");
+                    return;
+                }
+
+                if ("IN_PROGRESS".equals(status)) {
+                    service.beschwerdeInBearbeitungNehmen(id);
+
+                } else if ("RESOLVED".equals(status)) {
+                    service.beschwerdeLoesen(id);
+
+                } else {
+                    throw new IllegalArgumentException(
+                            "Ungültiger Bearbeitungsstatus.");
+                }
+
+                Complaint beschwerde = service.beschwerdeFinden(id)
+                        .orElseThrow();
+
+                sendeAntwort(exchange, 200, alsJson(beschwerde));
+
+            } catch (IllegalArgumentException fehler) {
+                sendeAntwort(exchange, 400,
+                        "{\"fehler\":" + jsonText(fehler.getMessage()) + "}");
+
+            } catch (IllegalStateException fehler) {
+                sendeAntwort(exchange, 409,
+                        "{\"fehler\":" + jsonText(fehler.getMessage()) + "}");
+            }
+        });
+    
         // HTML-Benutzeroberfläche bereitstellen
         server.createContext("/", exchange -> {
 
