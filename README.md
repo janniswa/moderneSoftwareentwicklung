@@ -1296,6 +1296,28 @@ Durch den Einsatz von AOP kann die Protokollierung unabhängig von der eigentlic
 
 Die manuellen Tests haben bestätigt, dass sowohl `@Before` als auch `@AfterThrowing` korrekt funktionieren.
 
+### 05 – LLM-Einsatz für AOP und Reflexion
+
+**Identifikation von Cross-cutting Concerns**
+
+Im Rahmen der Weiterentwicklung von CityFeedback wurden die Large Language Models Claude und ChatGPT als unterstützende Werkzeuge eingesetzt. Mithilfe von ChatGPT wurden potenzielle Querschnittsbelange wie Logging, Fehlerprotokollierung, Sicherheitsprüfungen und Performance-Monitoring analysiert. Aufgrund der aktuellen Projektgröße wurde Logging als sinnvollster Anwendungsfall für die AOP-Integration ausgewählt.
+
+**Entwicklung von Aspekten**
+
+Claude unterstützte die Auswahl einer geeigneten AOP-Technologie sowie die Integration von Spring AOP und AspectJ-Abhängigkeiten in das bestehende Java-Projekt. Darüber hinaus wurde das LLM zur Entwicklung der Spring-Konfiguration und des `LoggingAspect` verwendet. Mithilfe der Advice-Typen `@Before` und `@AfterThrowing` können Methodenaufrufe und auftretende Ausnahmen zentral protokolliert werden, ohne die fachliche Geschäftslogik um zusätzliche Logging-Anweisungen erweitern zu müssen.
+
+**Optimierung der Implementierung**
+
+Claude unterstützte ebenfalls die Fehlersuche, die Überprüfung der Fehlerprotokollierung und die Behebung von Entwicklungsumgebungswarnungen. Ergänzend wurde ChatGPT zur Weiterentwicklung des Frontends und zur Implementierung einer HTTP-Schnittstelle für Statusänderungen eingesetzt. Dabei wurde darauf geachtet, die bestehende Service-Struktur und AOP-Integration beizubehalten. Die vorgenommenen Änderungen wurden durch erfolgreiche CI-Durchläufe und manuelle Funktionstests überprüft.
+
+**Kritische Reflexion und Erkenntnisse**
+
+Der Einsatz von LLMs erleichterte insbesondere die Einarbeitung in AOP und reduzierte den Aufwand bei der Implementierung. Technische Zusammenhänge konnten schneller verstanden und mögliche Lösungsansätze gezielt betrachtet werden.
+
+Eine Herausforderung besteht darin, dass LLM-generierter Code nicht automatisch mit der bestehenden Projektarchitektur kompatibel ist. Insbesondere bei Spring AOP müssen die Konfiguration, die Pointcuts und die Verwendung von Proxy-Objekten korrekt aufeinander abgestimmt sein. Zudem sollte bei der Protokollierung darauf geachtet werden, keine sensiblen Benutzerdaten offenzulegen.
+
+Für zukünftige Entwicklungen nehmen wir mit, dass möglichst konkrete Prompts unter Berücksichtigung der vorhandenen Projektstruktur hilfreich sind. Generierte Vorschläge sollten kritisch hinterfragt, nachvollzogen und durch Tests überprüft werden. LLMs stellen somit eine wertvolle Unterstützung für die Softwareentwicklung dar, ersetzen jedoch weder das eigene technische Verständnis noch die Verantwortung für die Qualität des Quellcodes.
+
 # Übung 7: Funktionale Programmierkonzepte in der Projektentwicklung 
 
 ## 01: Analyse des eigenen Codes
