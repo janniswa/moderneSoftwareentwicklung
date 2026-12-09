@@ -1173,13 +1173,29 @@ Beide zentralen Geschäftsprozesse sind nun über die Benutzeroberfläche bedien
 
 ## 03 Aspect Oriented Programming
 
-### 03a Konzept
+### 03a – AOP-Kernkonzepte
 
----insert content here---
+Aspect Oriented Programming (AOP) ist ein Programmierparadigma, das die Trennung von fachlicher Geschäftslogik und übergreifenden technischen Funktionalitäten ermöglicht. Dadurch wird das Prinzip der Separation of Concerns unterstützt und die Wartbarkeit des Quellcodes verbessert.
 
-### 03b Analyse
+- **Cross-cutting Concerns:** Querschnittsbelange, die mehrere Bereiche einer Anwendung betreffen, beispielsweise Logging, Sicherheitsprüfungen oder Performance-Monitoring.
+- **Join Points:** Konkrete Ausführungspunkte innerhalb eines Programms, beispielsweise die Ausführung einer Service-Methode.
+- **Pointcuts:** Regeln, die festlegen, an welchen Join Points ein Aspekt angewendet wird.
+- **Advice:** Der auszuführende Code eines Aspekts. Before Advice wird vor einer Methode ausgeführt, After Advice danach und Around Advice umschließt die Methodenausführung. AfterThrowing Advice wird beim Auftreten einer Ausnahme ausgeführt.
+- **Weaving:** Der Prozess, bei dem Aspekte mit dem eigentlichen Programmcode verbunden werden. Während AspectJ beispielsweise Bytecode verändern kann, verwendet Spring AOP zur Laufzeit Proxy-Objekte.
 
----insert content here---
+### 03b – AOP-Projektanalyse
+
+Im CityFeedback-Projekt wurden verschiedene potenzielle Querschnittsbelange identifiziert. Besonders relevant sind das Logging von Methodenaufrufen, die Protokollierung von Fehlern, die Überprüfung von Benutzerberechtigungen und die Messung von Ausführungszeiten.
+
+Wiederholende Funktionalitäten würden insbesondere bei der Protokollierung innerhalb des `BeschwerdeService` entstehen. Ohne AOP müssten entsprechende Logging-Anweisungen in mehreren Service-Methoden ergänzt werden. Dies würde die Geschäftslogik mit technischen Aufgaben vermischen und die Wartbarkeit erschweren.
+
+Aus diesem Grund wurde Logging als erster AOP-Anwendungsfall ausgewählt. Der implementierte `LoggingAspect` protokolliert Service-Aufrufe mithilfe von `@Before` und auftretende Ausnahmen mithilfe von `@AfterThrowing`. Dadurch können beispielsweise das Erstellen einer Beschwerde und die Änderung ihres Bearbeitungsstatus zentral überwacht werden.
+
+Weitere mögliche Anwendungsfälle sind Sicherheitsprüfungen für unterschiedliche Benutzerrollen, Performance-Monitoring und Transaktionsmanagement bei einer späteren Datenbankintegration. Aufgrund des begrenzten Projektumfangs wurde auf deren Implementierung zunächst verzichtet.
+
+Die Verwendung von AOP unterstützt die bestehende DDD-Struktur, indem technische Querschnittsbelange von der fachlichen Domänenlogik getrennt werden. Ein möglicher Nachteil besteht darin, dass zusätzliche Programmausführungen nicht unmittelbar im Service-Code sichtbar sind und dadurch die Fehlersuche erschwert werden kann.
+
+**Quelle:** Modulskript VFHMSE – Kapitel 8: Aspect Oriented Programming.
 
 ### 03c AOP Integration
 
