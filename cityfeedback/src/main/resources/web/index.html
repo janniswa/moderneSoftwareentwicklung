@@ -319,6 +319,72 @@
                 karte.appendChild(beschreibung);
                 karte.appendChild(status);
 
+                
+// Button zur Änderung des Bearbeitungsstatus
+if (beschwerde.status === "OPEN" ||
+    beschwerde.status === "IN_PROGRESS") {
+
+    const aktion = document.createElement("button");
+    aktion.type = "button";
+    aktion.style.display = "block";
+
+    const neuerStatus = beschwerde.status === "OPEN"
+        ? "IN_PROGRESS"
+        : "RESOLVED";
+
+    aktion.textContent = beschwerde.status === "OPEN"
+        ? "In Bearbeitung nehmen"
+        : "Als erledigt markieren";
+
+    const statusMeldung = document.createElement("p");
+    statusMeldung.setAttribute("role", "status");
+
+    aktion.addEventListener("click", async function() {
+        aktion.disabled = true;
+        statusMeldung.textContent = "Status wird aktualisiert...";
+        statusMeldung.style.color = "#334155";
+
+        try {
+            const daten = new URLSearchParams({
+                id: beschwerde.id,
+                status: neuerStatus
+            });
+
+            const antwort = await fetch(
+                "/api/beschwerden/status", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type":
+                            "application/x-www-form-urlencoded;charset=UTF-8"
+                    },
+                    body: daten.toString()
+                }
+            );
+
+            const ergebnis = await antwort.json();
+
+            if (!antwort.ok) {
+                throw new Error(
+                    ergebnis.fehler ||
+                    "Status konnte nicht geändert werden."
+                );
+            }
+
+            await ladeBeschwerden();
+
+        } catch (fehler) {
+            statusMeldung.textContent =
+                "Fehler: " + fehler.message;
+            statusMeldung.style.color = "#b91c1c";
+        } finally {
+            aktion.disabled = false;
+        }
+    });
+
+    karte.appendChild(aktion);
+    karte.appendChild(statusMeldung);
+}
+                
                 liste.appendChild(karte);
             });
 
