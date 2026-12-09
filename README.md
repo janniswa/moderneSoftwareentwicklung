@@ -1145,9 +1145,31 @@ Die Backend-Weiterentwicklung wurde erfolgreich umgesetzt. Die beiden Domain-Eve
 
 Der Service-Layer verbindet nun die Fachlogik mit dem Repository und der Event-Verarbeitung. Die erweiterten Unit-Tests überprüfen die zentralen Funktionen. Der erfolgreiche Maven-Build und die JaCoCo-Ergebnisse bestätigen, dass die implementierten Funktionen erfolgreich getestet werden konnten.
 
-## 02 Frontend-Weiterentwicklung
+## 02 – Frontend-Weiterentwicklung
 
----insert content here---
+Im Rahmen dieser Aufgabe wurde die bestehende Benutzeroberfläche von CityFeedback erweitert, um beide zentralen Geschäftsprozesse (`ComplaintCreated` und `ComplaintStatusChanged`) über das Frontend abzubilden.
+
+**Durchgeführte Erweiterungen:**
+
+- Erweiterung der HTTP-API um den Endpunkt `/api/beschwerden/status`.
+- Integration der bestehenden Backend-Methoden zur Statusänderung.
+- Dynamische Anzeige der Buttons „In Bearbeitung nehmen“ und „Als erledigt markieren“.
+- Automatische Aktualisierung der Beschwerdeübersicht nach einer Statusänderung.
+- Verständliche Fehlermeldungen bei fehlgeschlagenen Anfragen.
+- Deaktivierung der Buttons während der Verarbeitung, um Mehrfachanfragen zu vermeiden.
+- Beibehaltung der bestehenden Eingabevalidierung und Benutzeroberfläche.
+
+**Tests und Qualitätssicherung:**
+
+Die Anwendung wurde erfolgreich über GitHub Codespaces gestartet und manuell getestet. Das Erstellen von Beschwerden, die Statusänderungen, die Eingabevalidierung sowie die Aktualisierung der Beschwerdeübersicht funktionierten wie vorgesehen. Die automatisierte CI-Pipeline wurde ebenfalls erfolgreich ausgeführt.
+
+**LLM-Einsatz:**
+
+ChatGPT wurde zur Analyse des bestehenden Frontends, zur Erweiterung der HTTP-Schnittstelle und zur Implementierung der Statusänderung in JavaScript eingesetzt. Die vorgeschlagenen Änderungen wurden schrittweise übernommen und durch praktische Funktionstests überprüft.
+
+**Ergebnis:**
+
+Beide zentralen Geschäftsprozesse sind nun über die Benutzeroberfläche bedienbar. Die bestehende DDD-Struktur und AOP-Integration bleiben erhalten. Auf eine separate rollenbasierte Mitarbeiteroberfläche wurde im Rahmen des reduzierten Projektumfangs zunächst verzichtet.
 
 ## 03 Aspect Oriented Programming
 
