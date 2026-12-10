@@ -1145,19 +1145,57 @@ Die Backend-Weiterentwicklung wurde erfolgreich umgesetzt. Die beiden Domain-Eve
 
 Der Service-Layer verbindet nun die Fachlogik mit dem Repository und der Event-Verarbeitung. Die erweiterten Unit-Tests überprüfen die zentralen Funktionen. Der erfolgreiche Maven-Build und die JaCoCo-Ergebnisse bestätigen, dass die implementierten Funktionen erfolgreich getestet werden konnten.
 
-## 02 Frontend-Weiterentwicklung
+## 02 – Frontend-Weiterentwicklung
 
----insert content here---
+Im Rahmen dieser Aufgabe wurde die bestehende Benutzeroberfläche von CityFeedback erweitert, um beide zentralen Geschäftsprozesse (`ComplaintCreated` und `ComplaintStatusChanged`) über das Frontend abzubilden.
+
+**Durchgeführte Erweiterungen:**
+
+- Erweiterung der HTTP-API um den Endpunkt `/api/beschwerden/status`.
+- Integration der bestehenden Backend-Methoden zur Statusänderung.
+- Dynamische Anzeige der Buttons „In Bearbeitung nehmen“ und „Als erledigt markieren“.
+- Automatische Aktualisierung der Beschwerdeübersicht nach einer Statusänderung.
+- Verständliche Fehlermeldungen bei fehlgeschlagenen Anfragen.
+- Deaktivierung der Buttons während der Verarbeitung, um Mehrfachanfragen zu vermeiden.
+- Beibehaltung der bestehenden Eingabevalidierung und Benutzeroberfläche.
+
+**Tests und Qualitätssicherung:**
+
+Die Anwendung wurde erfolgreich über GitHub Codespaces gestartet und manuell getestet. Das Erstellen von Beschwerden, die Statusänderungen, die Eingabevalidierung sowie die Aktualisierung der Beschwerdeübersicht funktionierten wie vorgesehen. Die automatisierte CI-Pipeline wurde ebenfalls erfolgreich ausgeführt.
+
+**LLM-Einsatz:**
+
+ChatGPT wurde zur Analyse des bestehenden Frontends, zur Erweiterung der HTTP-Schnittstelle und zur Implementierung der Statusänderung in JavaScript eingesetzt. Die vorgeschlagenen Änderungen wurden schrittweise übernommen und durch praktische Funktionstests überprüft.
+
+**Ergebnis:**
+
+Beide zentralen Geschäftsprozesse sind nun über die Benutzeroberfläche bedienbar. Die bestehende DDD-Struktur und AOP-Integration bleiben erhalten. Auf eine separate rollenbasierte Mitarbeiteroberfläche wurde im Rahmen des reduzierten Projektumfangs zunächst verzichtet.
 
 ## 03 Aspect Oriented Programming
 
-### 03a Konzept
+### 03a – AOP-Kernkonzepte
 
----insert content here---
+Aspect Oriented Programming (AOP) ist ein Programmierparadigma, das die Trennung von fachlicher Geschäftslogik und übergreifenden technischen Funktionalitäten ermöglicht. Dadurch wird das Prinzip der Separation of Concerns unterstützt und die Wartbarkeit des Quellcodes verbessert.
 
-### 03b Analyse
+- **Cross-cutting Concerns:** Querschnittsbelange, die mehrere Bereiche einer Anwendung betreffen, beispielsweise Logging, Sicherheitsprüfungen oder Performance-Monitoring.
+- **Join Points:** Konkrete Ausführungspunkte innerhalb eines Programms, beispielsweise die Ausführung einer Service-Methode.
+- **Pointcuts:** Regeln, die festlegen, an welchen Join Points ein Aspekt angewendet wird.
+- **Advice:** Der auszuführende Code eines Aspekts. Before Advice wird vor einer Methode ausgeführt, After Advice danach und Around Advice umschließt die Methodenausführung. AfterThrowing Advice wird beim Auftreten einer Ausnahme ausgeführt.
+- **Weaving:** Der Prozess, bei dem Aspekte mit dem eigentlichen Programmcode verbunden werden. Während AspectJ beispielsweise Bytecode verändern kann, verwendet Spring AOP zur Laufzeit Proxy-Objekte.
 
----insert content here---
+### 03b – AOP-Projektanalyse
+
+Im CityFeedback-Projekt wurden verschiedene potenzielle Querschnittsbelange identifiziert. Besonders relevant sind das Logging von Methodenaufrufen, die Protokollierung von Fehlern, die Überprüfung von Benutzerberechtigungen und die Messung von Ausführungszeiten.
+
+Wiederholende Funktionalitäten würden insbesondere bei der Protokollierung innerhalb des `BeschwerdeService` entstehen. Ohne AOP müssten entsprechende Logging-Anweisungen in mehreren Service-Methoden ergänzt werden. Dies würde die Geschäftslogik mit technischen Aufgaben vermischen und die Wartbarkeit erschweren.
+
+Aus diesem Grund wurde Logging als erster AOP-Anwendungsfall ausgewählt. Der implementierte `LoggingAspect` protokolliert Service-Aufrufe mithilfe von `@Before` und auftretende Ausnahmen mithilfe von `@AfterThrowing`. Dadurch können beispielsweise das Erstellen einer Beschwerde und die Änderung ihres Bearbeitungsstatus zentral überwacht werden.
+
+Weitere mögliche Anwendungsfälle sind Sicherheitsprüfungen für unterschiedliche Benutzerrollen, Performance-Monitoring und Transaktionsmanagement bei einer späteren Datenbankintegration. Aufgrund des begrenzten Projektumfangs wurde auf deren Implementierung zunächst verzichtet.
+
+Die Verwendung von AOP unterstützt die bestehende DDD-Struktur, indem technische Querschnittsbelange von der fachlichen Domänenlogik getrennt werden. Ein möglicher Nachteil besteht darin, dass zusätzliche Programmausführungen nicht unmittelbar im Service-Code sichtbar sind und dadurch die Fehlersuche erschwert werden kann.
+
+**Quelle:** Modulskript VFHMSE – Kapitel 8: Aspect Oriented Programming.
 
 ### 03c AOP Integration
 
@@ -1257,6 +1295,28 @@ Der `LoggingAspect` wurde erfolgreich implementiert und in die bestehende Anwend
 Durch den Einsatz von AOP kann die Protokollierung unabhängig von der eigentlichen Geschäftslogik umgesetzt werden. Die Methodenaufrufe und auftretenden Fehler werden zentral erfasst, ohne dass dafür zusätzlicher Logging-Code in die einzelnen Methoden des `BeschwerdeService` eingebaut werden muss.
 
 Die manuellen Tests haben bestätigt, dass sowohl `@Before` als auch `@AfterThrowing` korrekt funktionieren.
+
+### 05 – LLM-Einsatz für AOP und Reflexion
+
+**Identifikation von Cross-cutting Concerns**
+
+Im Rahmen der Weiterentwicklung von CityFeedback wurden die Large Language Models Claude und ChatGPT als unterstützende Werkzeuge eingesetzt. Mithilfe von ChatGPT wurden potenzielle Querschnittsbelange wie Logging, Fehlerprotokollierung, Sicherheitsprüfungen und Performance-Monitoring analysiert. Aufgrund der aktuellen Projektgröße wurde Logging als sinnvollster Anwendungsfall für die AOP-Integration ausgewählt.
+
+**Entwicklung von Aspekten**
+
+Claude unterstützte die Auswahl einer geeigneten AOP-Technologie sowie die Integration von Spring AOP und AspectJ-Abhängigkeiten in das bestehende Java-Projekt. Darüber hinaus wurde das LLM zur Entwicklung der Spring-Konfiguration und des `LoggingAspect` verwendet. Mithilfe der Advice-Typen `@Before` und `@AfterThrowing` können Methodenaufrufe und auftretende Ausnahmen zentral protokolliert werden, ohne die fachliche Geschäftslogik um zusätzliche Logging-Anweisungen erweitern zu müssen.
+
+**Optimierung der Implementierung**
+
+Claude unterstützte ebenfalls die Fehlersuche, die Überprüfung der Fehlerprotokollierung und die Behebung von Entwicklungsumgebungswarnungen. Ergänzend wurde ChatGPT zur Weiterentwicklung des Frontends und zur Implementierung einer HTTP-Schnittstelle für Statusänderungen eingesetzt. Dabei wurde darauf geachtet, die bestehende Service-Struktur und AOP-Integration beizubehalten. Die vorgenommenen Änderungen wurden durch erfolgreiche CI-Durchläufe und manuelle Funktionstests überprüft.
+
+**Kritische Reflexion und Erkenntnisse**
+
+Der Einsatz von LLMs erleichterte insbesondere die Einarbeitung in AOP und reduzierte den Aufwand bei der Implementierung. Technische Zusammenhänge konnten schneller verstanden und mögliche Lösungsansätze gezielt betrachtet werden.
+
+Eine Herausforderung besteht darin, dass LLM-generierter Code nicht automatisch mit der bestehenden Projektarchitektur kompatibel ist. Insbesondere bei Spring AOP müssen die Konfiguration, die Pointcuts und die Verwendung von Proxy-Objekten korrekt aufeinander abgestimmt sein. Zudem sollte bei der Protokollierung darauf geachtet werden, keine sensiblen Benutzerdaten offenzulegen.
+
+Für zukünftige Entwicklungen nehmen wir mit, dass möglichst konkrete Prompts unter Berücksichtigung der vorhandenen Projektstruktur hilfreich sind. Generierte Vorschläge sollten kritisch hinterfragt, nachvollzogen und durch Tests überprüft werden. LLMs stellen somit eine wertvolle Unterstützung für die Softwareentwicklung dar, ersetzen jedoch weder das eigene technische Verständnis noch die Verantwortung für die Qualität des Quellcodes.
 
 # Übung 7: Funktionale Programmierkonzepte in der Projektentwicklung 
 
