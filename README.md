@@ -1600,3 +1600,82 @@ Durch die Verwendung der Stream API, von Methodenreferenzen und funktionalen Sch
 Die bereits vorhandene Verwendung von `Optional` unterstützt zusätzlich einen sicheren Umgang mit möglicherweise fehlenden Werten.
 
 Die Änderungen wurden schrittweise vorgenommen und nach jeder Anpassung durch Tests überprüft.
+
+## 03: Collection Processing
+
+Im Rahmen dieser Aufgabe wurde die bestehende Klasse `BeschwerdeService.java` um zwei Methoden zur funktionalen Verarbeitung von Beschwerden erweitert.
+Dabei wurden drei funktionale Collection-Operationen umgesetzt:
+- Gruppierung von Daten
+- Aggregation / Reduktion
+- Filtering mit mehreren Kriterien
+
+### 1. Gruppierung und Aggregation nach Beschwerdestatus
+
+Die Methode `beschwerdenNachStatusZaehlen()` gruppiert alle gespeicherten Beschwerden anhand ihres Bearbeitungsstatus und ermittelt die Anzahl der Beschwerden pro Status.
+
+```java
+public Map<ComplaintStatus, Long> beschwerdenNachStatusZaehlen() {
+    return repository.findAll().stream()
+            .collect(Collectors.groupingBy(
+                    Complaint::getStatus,
+                    Collectors.counting()
+            ));
+}
+```
+
+Hierbei werden folgende funktionale Konzepte verwendet:
+
+- Stream API zur Verarbeitung der Beschwerden
+- Method Reference (`Complaint::getStatus`)
+- `Collectors.groupingBy()` zur Gruppierung
+- `Collectors.counting()` zur Aggregation
+
+Dadurch kann auf explizite Schleifen und manuelle Zählvariablen verzichtet werden. Die Methode eignet sich beispielsweise als Grundlage für eine Beschwerdestatistik der Stadtverwaltung.
+
+### 2. Filtering mit mehreren Kriterien
+
+Die Methode `beschwerdenFiltern()` ermöglicht die gezielte Filterung von Beschwerden nach Status und Kategorie.
+
+```java
+public List<Complaint> beschwerdenFiltern(
+        ComplaintStatus status, String kategorie) {
+
+    return repository.findAll().stream()
+            .filter(beschwerde -> beschwerde.getStatus() == status)
+            .filter(beschwerde -> beschwerde.getCategory().equals(kategorie))
+            .toList();
+}
+```
+
+Mithilfe von Lambda-Ausdrücken und der Stream-Operation `filter()` werden beide Kriterien nacheinander überprüft. Die Implementierung ist kompakt, verständlich und kann bei Bedarf um weitere Filterkriterien erweitert werden.
+
+### 3. Tests und Qualitätssicherung
+
+Zur Überprüfung der neuen Methoden wurden vier zusätzliche JUnit-Tests in `BeschwerdeServiceTest.java` implementiert.
+
+| Testfall | Erwartetes Ergebnis |
+| --- | --- |
+| Gruppierung und Aggregation | Korrekte Anzahl pro Status |
+| Filtering nach Status und Kategorie | Nur passende Beschwerden |
+| Leerer Beschwerdespeicher | Leere Map |
+| Filtering ohne Treffer | Leere Liste |
+
+Die Tests berücksichtigen sowohl reguläre Anwendungsfälle als auch Randfälle. Die automatisierte Überprüfung erfolgte über die bestehende GitHub-Actions-CI-Pipeline mit folgendem Maven-Befehl:
+
+```bash
+mvn -B clean verify
+```
+
+Ein zunächst aufgetretener Kompilierungsfehler in der Testklasse wurde mithilfe der CI-Fehlermeldungen identifiziert und behoben. Der anschließende CI-Durchlauf (#108) war erfolgreich.
+
+### 4. Integration in die bestehende Architektur
+
+Die neuen Methoden wurden in den bestehenden Application Service integriert. Die DDD-Struktur und die vorhandene Repository-Anbindung bleiben unverändert. Für die Implementierung waren keine zusätzlichen Bibliotheken oder Änderungen am Frontend erforderlich.
+
+### 5. LLM-Einsatz
+
+ChatGPT wurde zur Auswahl geeigneter funktionaler Collection-Operationen, zur Unterstützung bei der Implementierung und zur Erstellung der JUnit-Tests eingesetzt. Zusätzlich unterstützte das LLM die Analyse und Behebung des Kompilierungsfehlers anhand der CI-Protokolle. Die abschließende technische Überprüfung erfolgte durch die automatisierte CI-Pipeline.
+
+### Fazit
+
+Durch den Einsatz funktionaler Programmierkonzepte konnten drei Collection-Operationen mit zwei übersichtlichen Methoden umgesetzt werden. Die bestehende Architektur wurde beibehalten und die neuen Funktionen durch automatisierte Tests abgesichert.
