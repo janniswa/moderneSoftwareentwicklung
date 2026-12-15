@@ -12,6 +12,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import cityfeedback.complaint.domain.ComplaintStatus;
+import java.util.Map;
+
 class BeschwerdeServiceTest {
 
     private BeschwerdeSpeicher speicher;
@@ -210,5 +213,89 @@ class BeschwerdeServiceTest {
             cityfeedback.complaint.domain.ComplaintStatusChanged.class,
             verarbeiteteEvents.get(0)
         );
+
+        @Test
+        void beschwerdenWerdenNachStatusGruppiertUndGezaehlt() {
+        service.beschwerdeErstellen(
+            "buerger-1", "Defekte Straßenlaterne",
+            "Die Straßenlaterne funktioniert nicht.",
+            "Beleuchtung"
+        );
+
+        service.beschwerdeErstellen(
+            "buerger-2", "Defekte Ampel",
+            "Die Ampel funktioniert nicht.",
+            "Verkehr"
+        );
+
+        Complaint beschwerde = service.beschwerdeErstellen(
+            "buerger-3", "Schlagloch",
+            "Auf der Straße befindet sich ein Schlagloch.",
+            "Verkehr"
+        );
+
+        service.beschwerdeInBearbeitungNehmen(beschwerde.getId());
+
+        Map<ComplaintStatus, Long> ergebnis =
+            service.beschwerdenNachStatusZaehlen();
+
+        assertEquals(Map.of(
+            ComplaintStatus.OPEN, 2L,
+            ComplaintStatus.IN_PROGRESS, 1L
+        ), ergebnis);
+        }
+
+        @Test
+        void beschwerdenWerdenNachStatusUndKategorieGefiltert() {
+        Complaint passendeBeschwerde = service.beschwerdeErstellen(
+            "buerger-1", "Defekte Straßenlaterne",
+            "Die Straßenlaterne funktioniert nicht.",
+            "Beleuchtung"
+        );
+
+        service.beschwerdeErstellen(
+            "buerger-2", "Schlagloch",
+            "Auf der Straße befindet sich ein Schlagloch.",
+            "Verkehr"
+        );
+
+        Complaint andereBeschwerde = service.beschwerdeErstellen(
+            "buerger-3", "Defekte Parkbeleuchtung",
+            "Die Beleuchtung im Park ist ausgefallen.",
+            "Beleuchtung"
+        );
+
+        service.beschwerdeInBearbeitungNehmen(
+            andereBeschwerde.getId()
+        );
+
+        List<Complaint> ergebnis = service.beschwerdenFiltern(
+            ComplaintStatus.OPEN, "Beleuchtung"
+        );
+
+        assertEquals(1, ergebnis.size());
+        assertEquals(passendeBeschwerde.getId(),
+            ergebnis.get(0).getId());
+        }
+
+        @Test
+        void statusstatistikIstBeiLeeremSpeicherLeer() {
+        assertTrue(
+            service.beschwerdenNachStatusZaehlen().isEmpty()
+        );
+        }
+
+        @Test
+        void filterungOhneTrefferLiefertLeereListe() {
+        service.beschwerdeErstellen(
+            "buerger-1", "Schlagloch",
+            "Auf der Straße befindet sich ein Schlagloch.",
+            "Verkehr"
+        );
+
+        assertTrue(service.beschwerdenFiltern(
+            ComplaintStatus.OPEN, "Beleuchtung"
+        ).isEmpty());
+        }
     }
 }
