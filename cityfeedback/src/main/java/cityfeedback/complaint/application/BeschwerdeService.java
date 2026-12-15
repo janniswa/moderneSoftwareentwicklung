@@ -2,11 +2,14 @@
 package cityfeedback.complaint.application;
 
 import cityfeedback.complaint.domain.Complaint;
+import cityfeedback.complaint.domain.ComplaintStatus;
 import cityfeedback.complaint.domain.repository.ComplaintRepository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class BeschwerdeService {
 
@@ -41,6 +44,25 @@ public class BeschwerdeService {
     // Alle gespeicherten Beschwerden abrufen
     public List<Complaint> alleBeschwerden() {
         return repository.findAll();
+    }
+
+    // Beschwerden nach Status gruppieren und zählen
+    public Map<ComplaintStatus, Long> beschwerdenNachStatusZaehlen() {
+        return repository.findAll().stream()
+                .collect(Collectors.groupingBy(
+                        Complaint::getStatus,
+                        Collectors.counting()
+                ));
+    }
+
+    // Beschwerden nach Status und Kategorie filtern
+    public List<Complaint> beschwerdenFiltern(
+            ComplaintStatus status, String kategorie) {
+
+        return repository.findAll().stream()
+                .filter(beschwerde -> beschwerde.getStatus() == status)
+                .filter(beschwerde -> beschwerde.getCategory().equals(kategorie))
+                .toList();
     }
 
     // Eine bestimmte Beschwerde suchen
