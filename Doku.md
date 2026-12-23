@@ -52,36 +52,37 @@ Hierfür wird der Maven-Befehl `mvn -B clean verify` verwendet. Ein automatisier
 
 *Abbildung 1: Konfiguration der GitHub-Actions-CI-Pipeline.*
 
-## 3. Gesamtsystem und Architektur
+## 3. Domain-Modellierung und Event-Struktur
 
-### 3.1 Gesamtarchitektur
+### 3.1 Domain Events
 
-CityFeedbackist modular aufgebaut. Die fachlichen Funktionen werden in getrennten Bereichen organisiert, damit die einzelnen Komponenten möglichst unabhängig voneinander entwickelt und erweitert werden können.
+Im Rahmen des Event Stormings wurden die zentralen fachlichen Ereignisse von CityFeedback identifiziert.
 
-Das Backend orientiert sich an einer Schichtenarchitektur. Dabei werden die API, die Anwendungslogik, das fachliche Modell und die technische Infrastruktur voneinander getrennt. Die Kommunikation zwischen Benutzeroberfläche und Backend erfolgt über HTTP.
+| Domain Event | Bedeutung | Umsetzungsstand |
+|---|---|---|
+| UserRegistered | Registrierung eines Benutzers | Nicht umgesetzt |
+| UserLoggedIn | Anmeldung eines Benutzers | Nicht umgesetzt |
+| ComplaintCreated | Erstellung einer Beschwerde | Implementiert |
+| CommentAdded | Hinzufügen eines Kommentars | Nicht umgesetzt |
+| ComplaintStatusChanged | Änderung des Bearbeitungsstatus | Implementiert |
+| ComplaintResolved | Abschluss einer Beschwerde | Über Statusänderung umgesetzt |
 
-### 3.2 Backend-Architektur
+Aufgrund des reduzierten Projektumfangs wurden `ComplaintCreated` und `ComplaintStatusChanged` priorisiert. Beide Domain Events wurden erfolgreich implementiert.
+Die erzeugten Ereignisse werden durch einen Domain Event Handler verarbeitet und protokolliert. Der Abschluss einer Beschwerde wird über den Status `RESOLVED` abgebildet, ohne ein separates `ComplaintResolved`-Event zu erzeugen.
 
-Das Backend ist in verschiedene Schichtem aufgeteilt, die unterschiedliche Verantwortlichkeiten übernehmen. Die zentrale Struktur befindet sich unter `src/main/java/cityfeedback/`. Die Verantwortlichkeiten teilen sich wie folgt auf:
+### 3.2 Domain-Driven Design
 
-- API: Kommunikation mit externen Anfragen
-- Application:	Steuerung der Anwendungsfälle
-- Domain: Fachliche Regeln und Geschäftslogik
-- Infrastructure: Technische Implementierungen, beispielsweise die Speicherung
+Das fachliche Modell unterscheidet zwei Bounded Contexts:
 
-Diese Aufteilung orientiert sich an Prinzipien des Domain-Driven Design (DDD). Fachliche Logik und technische Implementierungsdetails werden voneinander getrennt.
+- **Identity Context:** Geplante Benutzerverwaltung mit dem Aggregate Root `User`. Dieser Context wurde konzeptionell modelliert, aber nicht implementiert.
+- **Complaint Management Context:** Implementierter Kernbereich zur Verwaltung von Beschwerden mit dem Aggregate Root `Complaint`.
 
-### 3.3 Bounded Contexts
+Das Aggregate `Complaint` kapselt die fachlichen Regeln, die Eingabevalidierung, die erlaubten Statusänderungen und die Erzeugung der Domain Events.
+Die Trennung zwischen Domain, Application, API und Infrastructure unterstützt die Modularität, Testbarkeit und Erweiterbarkeit der Anwendung.
 
-Das fachliche Modell sieht zwei Bounded Contexts vor:
+![Bounded Contexts](docs/exercise-03/03-bounded-context/Bounded_Contexts.png)
 
-#### Identity Context
-
-Der Identity Context ist für die Verwaltung von Benutzern und deren Rollen vorgesehen. Die entsprechenden Paketstrukturen sind im aktuellen Projekt bereits vorbereitet. Eine konkrete Implementierung der Benutzerverwaltung ist jedoch noch nicht vorhanden.
-
-#### Complaint Management Context
-
-Der Complaint Management Context enthält die implementierte Logik zur Verwaltung von Beschwerden. Dazu gehören die Erstellung von Beschwerden, die Validierung der Eingaben, die Verwaltung des Bearbeitungsstatus und die Verarbeitung von Domain Events.
+*Abbildung 2: Konzeptionelle Darstellung der Bounded Contexts von CityFeedback.*
 
 ## 4. Technische Grundlagen
 
