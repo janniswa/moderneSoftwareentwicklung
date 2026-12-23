@@ -84,41 +84,51 @@ Die Trennung zwischen Domain, Application, API und Infrastructure unterstützt d
 
 *Abbildung 2: Konzeptionelle Darstellung der Bounded Contexts von CityFeedback.*
 
-## 4. Technische Grundlagen
+## 4. Projektimplementierung und Qualitätssicherung
 
-### 4.1 Verwendete Technologien
+### 4.1 Backend-Architektur und Projektstruktur
 
-| Technologie | Verwendung |
-| :--- | :--- |
-| Java 17 | Programmiersprache |
-| Maven | Build- und Abhängigkeitsverwaltung |
-| JUnit 5 | Automatisierte Tests |
-| JaCoCo | Messung der Testabdeckung |
-| Spring Context | Dependency Injection und Konfiguration |
-| Spring AOP | Umsetzung aspektorientierter Programmierung |
-| AspectJ Weaver | Unterstützung von Spring AOP |
-| Visual Studio Code | Entwicklungsumgebung |
-| Git und GitHub | Versionsverwaltung und Zusammenarbeit 
+Das Backend basiert auf einer modularen Schichtenarchitektur mit folgenden Verantwortlichkeiten:
 
-### 4.2 Maven-Konfiguration
+| Schicht | Verantwortlichkeit |
+|---|---|
+| API | HTTP-Schnittstelle über `BeschwerdeServer` |
+| Application | Anwendungslogik über `BeschwerdeService` |
+| Domain | Fachliches Modell, Validierung und Domain Events |
+| Infrastructure | In-Memory-Speicherung der Beschwerden |
 
-Das Projekt verwendet Maven zur Verwaltung der Abhängigkeiten und zum Ausführen der Build- und Testprozesse. Die wichtigsten Einstellungen in der `pom.xml` sind:
+Die einzelnen Schichten kommunizieren über klar definierte Schnittstellen. Das Repository-Interface entkoppelt die Anwendungslogik von der konkreten Speicherimplementierung. Die Beschwerden werden in einer `ConcurrentHashMap` gespeichert. Eine persistente Datenbank wurde bewusst nicht eingesetzt.
+Spring ermöglicht die Dependency Injection. Mithilfe von Spring AOP werden Methodenaufrufe und Fehler protokolliert, ohne die fachliche Logik damit zu vermischen.
+Durch funktionale Programmierkonzepte wie Streams, Lambda-Ausdrücke und Method References wurden bestehende Implementierungen vereinfacht sowie Funktionen zur
+Gruppierung, Aggregation und Filterung ergänzt.
 
-| Einstellung | Wert |
-| :--- | :--- |
-| groupId | de.cityfeedback |
-| artifactId | cityfeedback |
-| version | 1.0-SNAPSHOT |
-| Java-Version | 17 |
-| JUnit Jupiter | 5.11.4 |
-| Spring Context | 6.2.8 |
-| Spring AOP | 6.2.8 |
-| AspectJ Weaver | 1.9.24 |
-| Maven Compiler Plugin | 3.13.0 |
-| Maven Surfire Plugin | 3.5.2 |
-| JaCoCo | 0.8.16 
+### 4.2 Benutzeroberfläche und Nutzerinteraktion
 
-JaCoCo ist so konfiguriert, dass während der Tests die Testabdeckung erfasst und während der Maven-Phase `verify` ein entsprechender Bericht erstellt wird.
+Die Benutzeroberfläche wurde mit HTML, CSS und JavaScript umgesetzt und kommuniziert über HTTP mit dem Java-Backend.
+
+Der zentrale Nutzerinteraktionsfluss umfasst:
+
+1. Eingabe von Titel, Beschreibung und Kategorie.
+2. Validierung und Speicherung der Beschwerde.
+3. Anzeige der Beschwerde in der Übersicht.
+4. Änderung des Status von Offen über In Bearbeitung
+   zu Erledigt.
+
+Die Beschwerdeübersicht wird nach Änderungen automatisch aktualisiert. Fehlermeldungen informieren über ungültige Eingaben oder fehlgeschlagene Anfragen.
+
+### 4.3 Teststrategie und Softwarequalität
+
+Die Entwicklung der zentralen Domänenlogik orientierte sich am Test-Driven-Development-Ansatz (TDD).
+Mithilfe von JUnit 5 werden insbesondere die folgenden Bereiche automatisiert getestet:
+
+- Erstellung und Validierung von Beschwerden
+- Zulässige und unzulässige Statusänderungen
+- Erzeugung und Verarbeitung von Domain Events
+- Speicherung und Abruf von Beschwerden
+- HTTP-Schnittstellen
+- Gruppierung und Filterung von Beschwerden
+
+JaCoCo dient zur Messung der Testabdeckung. Durch zusätzliche HTTP-Integrationstests konnte die Instruction Coverage in Übung 5 von 39,72 % auf 90,11 % gesteigert werden. Die automatisierte CI-Pipeline überprüft den Build und die Tests bei Änderungen am Repository. Die Benutzeroberfläche wurde zusätzlich manuell im Browser getestet.
 
 ## 5. Frontend
 
