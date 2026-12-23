@@ -1600,3 +1600,104 @@ Durch die Verwendung der Stream API, von Methodenreferenzen und funktionalen Sch
 Die bereits vorhandene Verwendung von `Optional` unterstützt zusätzlich einen sicheren Umgang mit möglicherweise fehlenden Werten.
 
 Die Änderungen wurden schrittweise vorgenommen und nach jeder Anpassung durch Tests überprüft.
+
+## 03: Collection Processing
+
+Im Rahmen dieser Aufgabe wurde die bestehende Klasse `BeschwerdeService.java` um zwei Methoden zur funktionalen Verarbeitung von Beschwerden erweitert.
+Dabei wurden drei funktionale Collection-Operationen umgesetzt:
+- Gruppierung von Daten
+- Aggregation / Reduktion
+- Filtering mit mehreren Kriterien
+
+### 1. Gruppierung und Aggregation nach Beschwerdestatus
+
+Die Methode `beschwerdenNachStatusZaehlen()` gruppiert alle gespeicherten Beschwerden anhand ihres Bearbeitungsstatus und ermittelt die Anzahl der Beschwerden pro Status.
+
+```java
+public Map<ComplaintStatus, Long> beschwerdenNachStatusZaehlen() {
+    return repository.findAll().stream()
+            .collect(Collectors.groupingBy(
+                    Complaint::getStatus,
+                    Collectors.counting()
+            ));
+}
+```
+
+Hierbei werden folgende funktionale Konzepte verwendet:
+
+- Stream API zur Verarbeitung der Beschwerden
+- Method Reference (`Complaint::getStatus`)
+- `Collectors.groupingBy()` zur Gruppierung
+- `Collectors.counting()` zur Aggregation
+
+Dadurch kann auf explizite Schleifen und manuelle Zählvariablen verzichtet werden. Die Methode eignet sich beispielsweise als Grundlage für eine Beschwerdestatistik der Stadtverwaltung.
+
+### 2. Filtering mit mehreren Kriterien
+
+Die Methode `beschwerdenFiltern()` ermöglicht die gezielte Filterung von Beschwerden nach Status und Kategorie.
+
+```java
+public List<Complaint> beschwerdenFiltern(
+        ComplaintStatus status, String kategorie) {
+
+    return repository.findAll().stream()
+            .filter(beschwerde -> beschwerde.getStatus() == status)
+            .filter(beschwerde -> beschwerde.getCategory().equals(kategorie))
+            .toList();
+}
+```
+
+Mithilfe von Lambda-Ausdrücken und der Stream-Operation `filter()` werden beide Kriterien nacheinander überprüft. Die Implementierung ist kompakt, verständlich und kann bei Bedarf um weitere Filterkriterien erweitert werden.
+
+### 3. Tests und Qualitätssicherung
+
+Zur Überprüfung der neuen Methoden wurden vier zusätzliche JUnit-Tests in `BeschwerdeServiceTest.java` implementiert.
+
+| Testfall | Erwartetes Ergebnis |
+| --- | --- |
+| Gruppierung und Aggregation | Korrekte Anzahl pro Status |
+| Filtering nach Status und Kategorie | Nur passende Beschwerden |
+| Leerer Beschwerdespeicher | Leere Map |
+| Filtering ohne Treffer | Leere Liste |
+
+Die Tests berücksichtigen sowohl reguläre Anwendungsfälle als auch Randfälle. Die automatisierte Überprüfung erfolgte über die bestehende GitHub-Actions-CI-Pipeline mit folgendem Maven-Befehl:
+
+```bash
+mvn -B clean verify
+```
+
+Ein zunächst aufgetretener Kompilierungsfehler in der Testklasse wurde mithilfe der CI-Fehlermeldungen identifiziert und behoben. Der anschließende CI-Durchlauf (#108) war erfolgreich.
+
+### 4. Integration in die bestehende Architektur
+
+Die neuen Methoden wurden in den bestehenden Application Service integriert. Die DDD-Struktur und die vorhandene Repository-Anbindung bleiben unverändert. Für die Implementierung waren keine zusätzlichen Bibliotheken oder Änderungen am Frontend erforderlich.
+
+### 5. LLM-Einsatz
+
+ChatGPT wurde zur Auswahl geeigneter funktionaler Collection-Operationen, zur Unterstützung bei der Implementierung und zur Erstellung der JUnit-Tests eingesetzt. Zusätzlich unterstützte das LLM die Analyse und Behebung des Kompilierungsfehlers anhand der CI-Protokolle. Die abschließende technische Überprüfung erfolgte durch die automatisierte CI-Pipeline.
+
+### Fazit
+
+Durch den Einsatz funktionaler Programmierkonzepte konnten drei Collection-Operationen mit zwei übersichtlichen Methoden umgesetzt werden. Die bestehende Architektur wurde beibehalten und die neuen Funktionen durch automatisierte Tests abgesichert.
+
+## 04: Reflexion
+
+### Vorteile und Nachteile der funktionalen Programmierung
+
+Im Rahmen der siebten Übung haben wir verschiedene funktionale Programmierkonzepte in unserem Projekt CityFeedback angewendet. Durch den Einsatz der Java Stream API, Lambda-Ausdrücke, Method References und funktionaler Interfaces konnten wir bestehende Implementierungen vereinfachen und neue Funktionen ergänzen. Ein wesentlicher Vorteil besteht darin, dass explizite Schleifen und manuelle Zwischenvariablen reduziert werden können. Allerdings können komplexe Stream-Operationen insbesondere für unerfahrene Entwickler zunächst schwer verständlich sein. Zudem führt funktionale Programmierung nicht automatisch zu einer besseren Performance.
+
+### Eingesetzte Technologien und LLM-Unterstützung
+
+Für die Umsetzung verwendeten wir Java 17, die Java Stream API, Collectors, Optional und JUnit. ChatGPT unterstützte uns bei der Identifikation geeigneter funktionaler Ansätze, der Implementierung neuer Methoden sowie der Erstellung von Testfällen. Die vorgeschlagenen Lösungen wurden an unsere bestehende Projektstruktur angepasst und mithilfe automatisierter Tests überprüft. Dadurch konnten wir den Entwicklungsaufwand reduzieren, ohne zusätzliche Bibliotheken einzubinden.
+
+### Auswirkungen auf Codequalität und Lesbarkeit
+
+Insbesondere die Gruppierung und Aggregation von Beschwerden nach ihrem Bearbeitungsstatus sowie die Filterung nach Status und Kategorie konnten kompakt umgesetzt werden. Die verwendeten Stream-Operationen verdeutlichen, welche Ergebnisse erzielt werden sollen, ohne jeden einzelnen Verarbeitungsschritt imperativ beschreiben zu müssen. Die bestehende DDD-Struktur blieb unverändert. Durch die Integration in den vorhandenen Application Service bleiben die Verantwortlichkeiten klar getrennt.
+
+### Herausforderungen bei der Umsetzung
+
+Eine Herausforderung bestand darin, die funktionalen Konzepte sinnvoll in den bestehenden Code zu integrieren. Außerdem trat beim Einfügen der neuen JUnit-Tests ein Kompilierungsfehler durch falsch positionierte geschweifte Klammern auf. Dieser wurde durch unsere GitHub-Actions-CI-Pipeline automatisch erkannt. Mithilfe der Fehlermeldungen und der Unterstützung von ChatGPT konnte der Fehler identifiziert und behoben werden. Der anschließende CI-Durchlauf war erfolgreich. Dieses Beispiel verdeutlicht die Bedeutung automatisierter Qualitätssicherung.
+
+### Lessons Learned
+
+Wir haben gelernt, dass funktionale Programmierkonzepte eine sinnvolle Ergänzung zur objektorientierten Programmierung darstellen. Besonders bei der Verarbeitung von Collections bieten Streams und Lambda-Ausdrücke Vorteile hinsichtlich der Lesbarkeit und Erweiterbarkeit. Gleichzeitig sollte ihr Einsatz bewusst erfolgen, um unnötige Komplexität zu vermeiden. Der Einsatz eines LLM kann die Entwicklung beschleunigen, ersetzt jedoch weder das eigene Verständnis noch automatisierte Tests. Für zukünftige Projekte möchten wir funktionale Konzepte gezielt dort einsetzen, wo sie einen konkreten Mehrwert für die Codequalität und Wartbarkeit bieten.
