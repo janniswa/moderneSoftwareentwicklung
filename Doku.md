@@ -1,34 +1,52 @@
-# Technische Dokumentation CityFeedback
+# CityFeedback – Finale Dokumentation
 
-## 1. Einleitung und Projektübersicht
+**Modul:** Moderne Softwareentwicklung  
+**Team: 12**
+**Teammitglieder: Enes Boz (104675) / Jannis-Luca Wagner ()**
 
-### 1.1 Projektbeschreibung
+## 1. Einführung und Kontext
 
-CityFeedback ist eine digitale Anwendung zur Erfassung und Verwaltung von Beschwerden und Anliegen aus der Bevölkerung. Bürgerinnen und Bürger können Beschwerden einreichen, deren Bearbeitungsstatus anschließend nachvollzogen und verwaltet werden kann.
+### 1.1 Problemstellung und Zielsetzung
 
-Das Projekt wird im Rahmen des Moduls Moderne Softwareentwicklung entwickelt. Dabei werden verschiedene Konzepte moderner Softwareentwicklung praktisch angewendet.
+Die Meldung und Bearbeitung kommunaler Anliegen, wie defekter Straßenlaternen oder beschädigter Straßen, kann durch eine digitale Anwendung vereinfacht werden.
 
-### 1.2 Zielsetzung des Projekts
+Mit CityFeedback wurde eine Webanwendung entwickelt, die das Erfassen, Anzeigen und Ändern des Bearbeitungsstatus von Bürgerbeschwerden ermöglicht.
+Im Mittelpunkt der Projektarbeit stehen eine modulare Softwarearchitektur sowie die praktische Anwendung moderner Softwareentwicklungsmethoden.
 
-Ziel des Projekts ist die Entwicklung einer modularen Anwendung, die eine strukturierte Erfassung und Bearbeitung von Bürgerbeschwerden ermöglicht.
+### 1.2 Technologie-Stack
 
-Dabei stehen insbesondere folgende Aspekte im Vordergrund:
-- Eine übersichtliche Erfassung von Beschwerden
-- Die Verwaltung und Nachverfolgung des Bearbeitungsstatus
-- Eine klare Trennung zwischen den einzelnen Systemkomponenten
-- Eine modulare und erweiterbare Softwarearchitektur
-- Die Anwendung moderner Softwareentwicklungsmethoden
-- Die Sicherstellung der Softwarequalität durch automatisierte Tests
+| Technologie | Einsatzbereich |
+|---|---|
+| Java 17 | Backend und Domänenlogik |
+| HTML, CSS, JavaScript | Benutzeroberfläche |
+| Maven | Build- und Abhängigkeitsverwaltung |
+| Spring Context, Spring AOP, AspectJ | Dependency Injection und aspektorientierte Programmierung |
+| JUnit 5, JaCoCo | Automatisierte Tests und Testabdeckung |
+| Git, GitHub, GitHub Actions | Versionsverwaltung und Continuous Integration |
+| VS Code, GitHub Codespaces | Entwicklungsumgebung |
+| PlantUML | Domänenmodellierung |
 
-### 1.3 Projektumfangs
+## 2. Repository-Setup und Continuous Integration
 
-Die Projektarbeit konzentriert sich auf die serverseitige Implementierung. Die vorhandene HTML-Benutzeroberfläche wird über den Server bereitgestellt und ermöglicht die Interaktion mit dem Backend.
+### 2.1 Repository und Projektorganisation
 
-Der Schwerpunkt der nachfolgenden Dokumentation liegt jedoch auf der Backend-Architektur, den fachlichen Komponenten, der HTTP-Schnittstelle, der Ereignisverarbeitung und den eingesetzten Qualitätssicherungsmaßnahmen.
+Für die gemeinsame Entwicklung verwenden wir Git und GitHub. Änderungen werden in separaten Branches entwickelt und über Pull Requests in den Main-Branch integriert. Die Architektur orientiert sich an Domain-Driven Design (DDD) und trennt fachliche Logik, Anwendungslogik, API und Infrastruktur.
 
+Repository: 
+https://github.com/janniswa/moderneSoftwareentwicklung
 
-## 2. Anforderungen und fachliches Konzept
+### 2.2 CI-Pipeline
 
+Die automatisierte Qualitätssicherung erfolgt über GitHub Actions. Die Pipeline ist in `.github/workflows/ci.yml` konfiguriert und wird bei Pushes und Pull Requests ausgeführt.
+
+Der automatisierte Ablauf umfasst:
+
+- Auschecken des Repositorys
+- Einrichtung von Java 17 und Maven-Caching
+- Kompilierung und Ausführung der JUnit-Tests
+- Erstellung des JaCoCo-Berichts zur Testabdeckung
+
+Hierfür wird der Maven-Befehl `mvn -B clean verify` verwendet. Ein automatisiertes Deployment (CD) wurde im Rahmen des aktuellen Projektumfangs nicht umgesetzt.
 
 ## 3. Gesamtsystem und Architektur
 
