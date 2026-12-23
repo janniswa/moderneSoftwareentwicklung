@@ -48,6 +48,10 @@ Der automatisierte Ablauf umfasst:
 
 Hierfür wird der Maven-Befehl `mvn -B clean verify` verwendet. Ein automatisiertes Deployment (CD) wurde im Rahmen des aktuellen Projektumfangs nicht umgesetzt.
 
+![Konfiguration der CI-Pipeline](docs/finale-dokumentation/CI-Pipeline.png)
+
+*Abbildung 1: Konfiguration der GitHub-Actions-CI-Pipeline.*
+
 ## 3. Gesamtsystem und Architektur
 
 ### 3.1 Gesamtarchitektur
