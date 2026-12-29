@@ -168,122 +168,30 @@ Application Contexts und die Verwendung eines Spring-AOP-Proxys konnten Methoden
 
 Bei der Ergänzung funktionaler Collection-Operationen in Übung 7 trat ein Kompilierungsfehler durch falsch positionierte geschweifte Klammern in der Testklasse auf. Der Fehler wurde durch die CI-Pipeline erkannt, anhand der Fehlermeldungen analysiert und behoben. Der anschließende CI-Durchlauf war erfolgreich.
 
-## 7. Zusammenarbeit der Komponenten
+## 7. Projektabschluss und Reflexion
 
-## 8. Qualitätssicherung und Tests
+### 7.1 Erreichte Meilensteine
 
-### 8.1 Automatisierte Tests
+Beide priorisierten Domain Events, `ComplaintCreated` und `ComplaintStatusChanged`, wurden erfolgreich implementiert und in die Benutzeroberfläche integriert.
 
-Für die Qualitätssicherung werden automatisierte Tests mit JUnit 5 eingesetzt.
+Weitere erreichte Meilensteine sind:
 
-Die Tests überprüfen unter anderem:
-- Erstellung von Beschwerden
-- Validierung der Eingaben
-- Erlaubte und nicht erlaubte Statusänderungen
-- Erzeugung von Domain Events
-- Verarbeitung von Domain Events
-- Speicherung und Abruf von Beschwerden
-- Funktionen des Beschwerde-Services
+- Umsetzung einer modularen DDD-orientierten Architektur
+- Entwicklung einer funktionsfähigen Webanwendung
+- Einrichtung einer automatisierten CI-Pipeline
+- Implementierung automatisierter Tests und Coverage-Messung
+- Integration von Domain Events und Spring AOP
+- Anwendung funktionaler Programmierkonzepte
 
-Die Tests befinden sich unter `src/test/java`.
+Aufgrund der reduzierten Teamgröße wurde der Projektumfang auf die zentralen Geschäftsprozesse
+beschränkt. Eine vollständige Benutzer- und Rollenverwaltung, eine Kommentarfunktion, eine persistente Datenbank sowie ein automatisiertes Deployment wurden nicht umgesetzt.
 
-### 8.2 Testabdeckung mit JaCoCo
+### 7.2 Technische Innovationen
 
-Zur Messung der Testabdeckung wird JaCoCo verwendet.
+Besonders hervorzuheben ist die Kombination aus Domain-Driven Design, ereignisorientierter Verarbeitung, aspektorientierter Programmierung und funktionalen
+Programmierkonzepten innerhalb einer gemeinsamen Softwarearchitektur. Diese Ansätze unterstützen die Modularität, Wartbarkeit und Erweiterbarkeit der Anwendung.
 
-Der Bericht wird beim Maven-Befehl `mvn clean verify` erzeugt und befindet sich anschließend unter:
+### 7.3 Lessons Learned und Fazit
 
-```text
-target/site/jacoco/index.html
-```
-
-Der Bericht zeigt unter anderem die Abdeckung von Anweisungen und Verzweigungen. Die konkreten Werte können anhand des jeweils aktuellen Berichts ergänzt werden.
-
-### 8.3 Softwaremetriken
-
-Zur Untersuchung der Codequalität wurde die Erweiterung *Java Metrics* in Visual Studio Code verwendet.
-
-Dabei wurden unter anderem folgende Kennzahlen betrachtet:
-- Lines of Code (LOC)
-- Halstead Length
-- Halstead Vocabulary
-- Halstead Volume
-- Halstead Difficulty
-
-Die Ergebnisse wurden dokumentiert und hinsichtlich der Verständlichkeit und Komplexität des Codes bewertet.
-
-### 8.4 Technische Schulden
-
-Die vorhandenen Backend-Dateien wurden manuell auf mögliche technische Schulden untersucht. Zusätzlich wurden Vorschläge eines Large Language Models eingeholt und bewertet.
-
-Dabei wurden unter anderem folgende Punkte betrachtet:
-- Verwendung von festen Zahlenwerten innerhalb der Validierung
-- Direkter Aufruf von `LocalDateTime.now()`
-- Möglichkeiten zur weiteren Verbesserung der Testbarkeit
-
-Die vorgeschlagenen Änderungen wurden kritisch bewertet. Nicht jede mögliche Verbesserung wurde übernommen, da die bestehende Implementierung für den aktuellen Projektumfang ausreichend ist.
-
-### 8.5 Funktionale Programmierung
-
-Im Rahmen der Weiterentwicklung wurden ausgewählte Stellen mithilfe funktionaler Programmierung überarbeitet.
-
-Dabei kamen unter anderem folgende Konzepte zum Einsatz:
-- Stream API zur Verarbeitung von Collections
-- Method References zur kompakteren Übergabe von Methoden
-- Functional Interfaces zur Definition funktionaler Schnittstellen
-- `Optional<T>` zur Darstellung möglicherweise fehlender Rückgabewerte
-
-Beispiele aus dem Backend:
-- Verarbeitung von Domain Events mit `forEach(eventHandler::handle)`
-- Abrufen aller Beschwerden mit `stream().toList()`
-- Verarbeitung von Formulardaten mit `Arrays.stream()` und `Collectors.toMap()`
-
-`Optional<Complaint>` war bereits in der Repository- und Service-Implementierung vorhanden und wird zur Behandlung möglicherweise nicht gefundener Beschwerden verwendet.
-
-## 9. Build, Installation und Ausführung
-
-### 9.1 Voraussetzungen
-
-Für die Entwicklung und Ausführung werden folgende Programme benötigt:
-- Java Development Kit 17
-- Apache Maven
-- Visual Studio Code
-- Git
-
-### 9.2 Projekt bauen und testen
-
-Die Maven-Befehle müssen im Verzeichnis `cityfeedback` ausgeführt werden.
-
-Tests ausführen:
-
-```bash
-mvn test
-```
-
-Projekt vollständig bereinigen, bauen und überprüfen:
-
-```bash
-mvn clean verify
-```
-
-### 9.3 Backend starten
-
-Zunächst können die benötigten Abhängigkeiten und das Projekt kompiliert werden:
-
-```bash
-mvn clean compile dependency:build-classpath "-Dmdep.outputFile=classpath.txt"
-```
-
-Anschließend kann der Server unter Windows mit folgendem Befehl gestartet werden:
-
-```powershell
-java -cp "target/classes;\$((Get-Content classpath.txt -Raw).Trim())" cityfeedback.complaint.api.BeschwerdeServer
-```
-
-Nach dem Start ist der Server unter Port `8080` erreichbar.
-
-## 10. Projektorganisation und Zusammenarbeit
-
-## 11. Grenzen, Fazit und Ausblick
-
-## 12. Anhang
+Im Rahmen des Projekts haben wir gelernt, moderne Softwareentwicklungsmethoden praktisch einzusetzen und miteinander zu kombinieren.
+Insbesondere die Trennung fachlicher und technischer Verantwortlichkeiten, das testgetriebene Vorgehen und die automatisierte Qualitätssicherung haben sich als wertvoll erwiesen. Der Einsatz von LLMs konnte die Entwicklung beschleunigen, erforderte jedoch eine kritische Bewertung und eigenständige Überprüfung der vorgeschlagenen Lösungen. Insgesamt wurde trotz des reduzierten Projektumfangs eine funktionsfähige und erweiterbare Anwendung entwickelt, die eine Grundlage für weitere Funktionalitäten bietet.
