@@ -1,332 +1,197 @@
-# Technische Dokumentation CityFeedback
+# CityFeedback – Finale Dokumentation
 
-## 1. Einleitung und Projektübersicht
+**Modul:** Moderne Softwareentwicklung  
+**Team: 12**
+**Teammitglieder: Enes Boz (104675) / Jannis-Luca Wagner ()**
 
-### 1.1 Projektbeschreibung
+## 1. Einführung und Kontext
 
-CityFeedback ist eine digitale Anwendung zur Erfassung und Verwaltung von Beschwerden und Anliegen aus der Bevölkerung. Bürgerinnen und Bürger können Beschwerden einreichen, deren Bearbeitungsstatus anschließend nachvollzogen und verwaltet werden kann.
+### 1.1 Problemstellung und Zielsetzung
 
-Das Projekt wird im Rahmen des Moduls Moderne Softwareentwicklung entwickelt. Dabei werden verschiedene Konzepte moderner Softwareentwicklung praktisch angewendet.
+Die Meldung und Bearbeitung kommunaler Anliegen, wie defekter Straßenlaternen oder beschädigter Straßen, kann durch eine digitale Anwendung vereinfacht werden.
 
-### 1.2 Zielsetzung des Projekts
+Mit CityFeedback wurde eine Webanwendung entwickelt, die das Erfassen, Anzeigen und Ändern des Bearbeitungsstatus von Bürgerbeschwerden ermöglicht.
+Im Mittelpunkt der Projektarbeit stehen eine modulare Softwarearchitektur sowie die praktische Anwendung moderner Softwareentwicklungsmethoden.
 
-Ziel des Projekts ist die Entwicklung einer modularen Anwendung, die eine strukturierte Erfassung und Bearbeitung von Bürgerbeschwerden ermöglicht.
+### 1.2 Technologie-Stack
 
-Dabei stehen insbesondere folgende Aspekte im Vordergrund:
-- Eine übersichtliche Erfassung von Beschwerden
-- Die Verwaltung und Nachverfolgung des Bearbeitungsstatus
-- Eine klare Trennung zwischen den einzelnen Systemkomponenten
-- Eine modulare und erweiterbare Softwarearchitektur
-- Die Anwendung moderner Softwareentwicklungsmethoden
-- Die Sicherstellung der Softwarequalität durch automatisierte Tests
-
-### 1.3 Projektumfangs
-
-Die Projektarbeit konzentriert sich auf die serverseitige Implementierung. Die vorhandene HTML-Benutzeroberfläche wird über den Server bereitgestellt und ermöglicht die Interaktion mit dem Backend.
-
-Der Schwerpunkt der nachfolgenden Dokumentation liegt jedoch auf der Backend-Architektur, den fachlichen Komponenten, der HTTP-Schnittstelle, der Ereignisverarbeitung und den eingesetzten Qualitätssicherungsmaßnahmen.
-
-
-## 2. Anforderungen und fachliches Konzept
-
-
-## 3. Gesamtsystem und Architektur
-
-### 3.1 Gesamtarchitektur
-
-CityFeedbackist modular aufgebaut. Die fachlichen Funktionen werden in getrennten Bereichen organisiert, damit die einzelnen Komponenten möglichst unabhängig voneinander entwickelt und erweitert werden können.
-
-Das Backend orientiert sich an einer Schichtenarchitektur. Dabei werden die API, die Anwendungslogik, das fachliche Modell und die technische Infrastruktur voneinander getrennt. Die Kommunikation zwischen Benutzeroberfläche und Backend erfolgt über HTTP.
-
-### 3.2 Backend-Architektur
-
-Das Backend ist in verschiedene Schichtem aufgeteilt, die unterschiedliche Verantwortlichkeiten übernehmen. Die zentrale Struktur befindet sich unter `src/main/java/cityfeedback/`. Die Verantwortlichkeiten teilen sich wie folgt auf:
-
-- API: Kommunikation mit externen Anfragen
-- Application:	Steuerung der Anwendungsfälle
-- Domain: Fachliche Regeln und Geschäftslogik
-- Infrastructure: Technische Implementierungen, beispielsweise die Speicherung
-
-Diese Aufteilung orientiert sich an Prinzipien des Domain-Driven Design (DDD). Fachliche Logik und technische Implementierungsdetails werden voneinander getrennt.
-
-### 3.3 Bounded Contexts
-
-Das fachliche Modell sieht zwei Bounded Contexts vor:
-
-#### Identity Context
-
-Der Identity Context ist für die Verwaltung von Benutzern und deren Rollen vorgesehen. Die entsprechenden Paketstrukturen sind im aktuellen Projekt bereits vorbereitet. Eine konkrete Implementierung der Benutzerverwaltung ist jedoch noch nicht vorhanden.
-
-#### Complaint Management Context
-
-Der Complaint Management Context enthält die implementierte Logik zur Verwaltung von Beschwerden. Dazu gehören die Erstellung von Beschwerden, die Validierung der Eingaben, die Verwaltung des Bearbeitungsstatus und die Verarbeitung von Domain Events.
-
-## 4. Technische Grundlagen
-
-### 4.1 Verwendete Technologien
-
-| Technologie | Verwendung |
-| :--- | :--- |
-| Java 17 | Programmiersprache |
+| Technologie | Einsatzbereich |
+|---|---|
+| Java 17 | Backend und Domänenlogik |
+| HTML, CSS, JavaScript | Benutzeroberfläche |
 | Maven | Build- und Abhängigkeitsverwaltung |
-| JUnit 5 | Automatisierte Tests |
-| JaCoCo | Messung der Testabdeckung |
-| Spring Context | Dependency Injection und Konfiguration |
-| Spring AOP | Umsetzung aspektorientierter Programmierung |
-| AspectJ Weaver | Unterstützung von Spring AOP |
-| Visual Studio Code | Entwicklungsumgebung |
-| Git und GitHub | Versionsverwaltung und Zusammenarbeit 
+| Spring Context, Spring AOP, AspectJ | Dependency Injection und aspektorientierte Programmierung |
+| JUnit 5, JaCoCo | Automatisierte Tests und Testabdeckung |
+| Git, GitHub, GitHub Actions | Versionsverwaltung und Continuous Integration |
+| VS Code, GitHub Codespaces | Entwicklungsumgebung |
+| PlantUML | Domänenmodellierung |
 
-### 4.2 Maven-Konfiguration
+## 2. Repository-Setup und Continuous Integration
 
-Das Projekt verwendet Maven zur Verwaltung der Abhängigkeiten und zum Ausführen der Build- und Testprozesse. Die wichtigsten Einstellungen in der `pom.xml` sind:
+### 2.1 Repository und Projektorganisation
 
-| Einstellung | Wert |
-| :--- | :--- |
-| groupId | de.cityfeedback |
-| artifactId | cityfeedback |
-| version | 1.0-SNAPSHOT |
-| Java-Version | 17 |
-| JUnit Jupiter | 5.11.4 |
-| Spring Context | 6.2.8 |
-| Spring AOP | 6.2.8 |
-| AspectJ Weaver | 1.9.24 |
-| Maven Compiler Plugin | 3.13.0 |
-| Maven Surfire Plugin | 3.5.2 |
-| JaCoCo | 0.8.16 
+Für die gemeinsame Entwicklung verwenden wir Git und GitHub. Änderungen werden in separaten Branches entwickelt und über Pull Requests in den Main-Branch integriert. Die Architektur orientiert sich an Domain-Driven Design (DDD) und trennt fachliche Logik, Anwendungslogik, API und Infrastruktur.
 
-JaCoCo ist so konfiguriert, dass während der Tests die Testabdeckung erfasst und während der Maven-Phase `verify` ein entsprechender Bericht erstellt wird.
+Repository: 
+https://github.com/janniswa/moderneSoftwareentwicklung
 
-## 5. Frontend
+### 2.2 CI-Pipeline
 
-## 6. Backend
+Die automatisierte Qualitätssicherung erfolgt über GitHub Actions. Die Pipeline ist in `.github/workflows/ci.yml` konfiguriert und wird bei Pushes und Pull Requests ausgeführt.
 
-### 6.1 Aufbau des Backends
+Der automatisierte Ablauf umfasst:
 
-Das Backend befindet sich im Verzeichnis `src/main/java/cityfeedback/complaint`.
+- Auschecken des Repositorys
+- Einrichtung von Java 17 und Maven-Caching
+- Kompilierung und Ausführung der JUnit-Tests
+- Erstellung des JaCoCo-Berichts zur Testabdeckung
 
-Die Dateien sind in verschiedene Pakete aufgeteilt:
+Hierfür wird der Maven-Befehl `mvn -B clean verify` verwendet. Ein automatisiertes Deployment (CD) wurde im Rahmen des aktuellen Projektumfangs nicht umgesetzt.
 
-| Paket | Aufgabe |
-| :--- | :--- |
-| `api` | Bereitstellung der HTTP-Schnittstelle |
-| `application` | Umsetzung der Anwendungslogik |
-| `domain` | Fachliches Modell und Geschäftsregeln |
-| `domain.repository` | Definition des Repository-Interfaces |
-| `infrastructure` | Technische Implementierung der Speicherung |
+![Konfiguration der CI-Pipeline](docs/finale-dokumentation/CI-Pipeline.png)
 
-### 6.2 API
+*Abbildung 1: Konfiguration der GitHub-Actions-CI-Pipeline.*
 
-Die Datei `BeschwerdeServer.java` stellt den HTTP-Server bereit. Dafür wird der in Java enthaltene `HttpServer` verwendet.
+## 3. Domain-Modellierung und Event-Struktur
 
-Folgende Endpunkte sind implementiert:
+### 3.1 Domain Events
 
-| HTTP-Methode | Endpunkt | Funktion |
-| :--- | :--- | :--- |
-| `GET` | `/api/beschwerden` | Alle Beschwerden abrufen |
-| `POST` | `/api/beschwerden` | Eine neue Beschwerde erstellen |
+Im Rahmen des Event Stormings wurden die zentralen fachlichen Ereignisse von CityFeedback identifiziert.
 
-Beim Erstellen einer Beschwerde werden die Formulardaten über `application/x-www-form-urlencoded` übertragen. Erwartet werden die Felder `titel`, `beschreibung` und `kategorie`.
+| Domain Event | Bedeutung | Umsetzungsstand |
+|---|---|---|
+| UserRegistered | Registrierung eines Benutzers | Nicht umgesetzt |
+| UserLoggedIn | Anmeldung eines Benutzers | Nicht umgesetzt |
+| ComplaintCreated | Erstellung einer Beschwerde | Implementiert |
+| CommentAdded | Hinzufügen eines Kommentars | Nicht umgesetzt |
+| ComplaintStatusChanged | Änderung des Bearbeitungsstatus | Implementiert |
+| ComplaintResolved | Abschluss einer Beschwerde | Über Statusänderung umgesetzt |
 
-Zusätzlich stellt der Server die Datei `index.html` als statische Startseite bereit.
+Aufgrund des reduzierten Projektumfangs wurden `ComplaintCreated` und `ComplaintStatusChanged` priorisiert. Beide Domain Events wurden erfolgreich implementiert.
+Die erzeugten Ereignisse werden durch einen Domain Event Handler verarbeitet und protokolliert. Der Abschluss einer Beschwerde wird über den Status `RESOLVED` abgebildet, ohne ein separates `ComplaintResolved`-Event zu erzeugen.
 
-Die API behandelt verschiedene Fehlerfälle:
-- `400 Bad Request`: Ungültige Eingaben
-- `404 Not Found`: Nicht vorhandene Ressource
-- `405 Method Not Allowed`: Nicht unterstützte HTTP-Methode
-- `415 Unsupported Media Type`: Nicht unterstützter Content-Type
+### 3.2 Domain-Driven Design
 
-Die maximale Größe der Formulardaten ist auf 8192 Bytes begrenzt.
+Das fachliche Modell unterscheidet zwei Bounded Contexts:
 
-### 6.3 Anwendungslogik
+- **Identity Context:** Geplante Benutzerverwaltung mit dem Aggregate Root `User`. Dieser Context wurde konzeptionell modelliert, aber nicht implementiert.
+- **Complaint Management Context:** Implementierter Kernbereich zur Verwaltung von Beschwerden mit dem Aggregate Root `Complaint`.
 
-Die Datei `BeschwerdeService.java` enthält die zentrale Anwendungslogik für die Verwaltung von Beschwerden.
+Das Aggregate `Complaint` kapselt die fachlichen Regeln, die Eingabevalidierung, die erlaubten Statusänderungen und die Erzeugung der Domain Events.
+Die Trennung zwischen Domain, Application, API und Infrastructure unterstützt die Modularität, Testbarkeit und Erweiterbarkeit der Anwendung.
 
-Zu den Aufgaben gehören:
-- Erstellen und Speichern von Beschwerden
-- Abrufen aller Beschwerden
-- Abrufen einer einzelnen Beschwerde anhand ihrer ID
-- Ändern des Bearbeitungsstatus
-- Verarbeiten der erzeugten Domain Events
+![Bounded Contexts](docs/exercise-03/03-bounded-context/Bounded_Contexts.png)
 
-Der Service verwendet das Repository-Interface und einen Domain-Event-Handler. Dadurch ist die Anwendungslogik nicht direkt von der konkreten Speicherimplementierung abhängig.
+*Abbildung 2: Konzeptionelle Darstellung der Bounded Contexts von CityFeedback.*
 
-### 6.4 Fachliches Modell
+## 4. Projektimplementierung und Qualitätssicherung
 
-Die Datei `Complaint.java` enthält das fachliche Modell einer Beschwerde.
+### 4.1 Backend-Architektur und Projektstruktur
 
-Eine Beschwerde besitzt folgende Attribute:
+Das Backend basiert auf einer modularen Schichtenarchitektur mit folgenden Verantwortlichkeiten:
 
-| Attribut | Datentyp | Beschreibung |
-| :--- | :--- | :--- |
-| `id` | `String` | Eindeutige ID der Beschwerde |
-| `citizenId` | `String` | ID der erstellenden Person |
-| `title` | `String` | Titel der Beschwerde |
-| `description` | `String` | Beschreibung des Anliegens |
-| `category` | `String` | Kategorie der Beschwerde |
-| `status` | `ComplaintStatus` | Aktueller Bearbeitungsstatus |
-| `createdAt` | `LocalDateTime` | Erstellungszeitpunkt |
+| Schicht | Verantwortlichkeit |
+|---|---|
+| API | HTTP-Schnittstelle über `BeschwerdeServer` |
+| Application | Anwendungslogik über `BeschwerdeService` |
+| Domain | Fachliches Modell, Validierung und Domain Events |
+| Infrastructure | In-Memory-Speicherung der Beschwerden |
 
-Die Datei `ComplaintStatus.java` definiert die möglichen Bearbeitungsstatus:
-- `OPEN`: Die Beschwerde wurde erstellt und ist noch offen.
-- `IN_PROGRESS`: Die Beschwerde wird bearbeitet.
-- `RESOLVED`: Die Beschwerde wurde abgeschlossen.
+Die einzelnen Schichten kommunizieren über klar definierte Schnittstellen. Das Repository-Interface entkoppelt die Anwendungslogik von der konkreten Speicherimplementierung. Die Beschwerden werden in einer `ConcurrentHashMap` gespeichert. Eine persistente Datenbank wurde bewusst nicht eingesetzt.
+Spring ermöglicht die Dependency Injection. Mithilfe von Spring AOP werden Methodenaufrufe und Fehler protokolliert, ohne die fachliche Logik damit zu vermischen.
+Durch funktionale Programmierkonzepte wie Streams, Lambda-Ausdrücke und Method References wurden bestehende Implementierungen vereinfacht sowie Funktionen zur
+Gruppierung, Aggregation und Filterung ergänzt.
 
-Die fachlichen Regeln und Validierungen sind im Domänenmodell umgesetzt. Dazu gehören unter anderem die Prüfung auf leere Eingaben und die Einhaltung von Mindestlängen.
+| Produktivcode | Testcode und Projektdateien |
+|---|---|
+| ![Projektstruktur 1](docs/finale-dokumentation/Projektstruktur-1.png) | ![Projektstruktur 2](docs/finale-dokumentation/Projektstruktur-2.png) |
 
-### 6.5 Repository und Speicherung
+*Abbildung 3: Projektstruktur von CityFeedback in VS Code.*
 
-Die Datei `ComplaintRepository.java` definiert die Schnittstelle für den Zugriff auf Beschwerden.
+### 4.2 Benutzeroberfläche und Nutzerinteraktion
 
-Die Datei `BeschwerdeSpeicher.java` enthält die konkrete Implementierung. Die Beschwerden werden aktuell in einer `ConcurrentHashMap` gespeichert.
+Die Benutzeroberfläche wurde mit HTML, CSS und JavaScript umgesetzt und kommuniziert über HTTP mit dem Java-Backend.
 
-Die Speicherung erfolgt ausschließlich im Arbeitsspeicher. Nach einem Neustart des Servers sind die gespeicherten Beschwerden daher nicht mehr vorhanden.
+Der zentrale Nutzerinteraktionsfluss umfasst:
 
-### 6.6 Domain Events
+1. Eingabe von Titel, Beschreibung und Kategorie.
+2. Validierung und Speicherung der Beschwerde.
+3. Anzeige der Beschwerde in der Übersicht.
+4. Änderung des Status von Offen über In Bearbeitung
+   zu Erledigt.
 
-Das Backend verwendet Domain Events, um wichtige fachliche Ereignisse abzubilden.
+Die Beschwerdeübersicht wird nach Änderungen automatisch aktualisiert. Fehlermeldungen informieren über ungültige Eingaben oder fehlgeschlagene Anfragen.
 
-Die folgenden Ereignisse sind implementiert:
+![Benutzeroberfläche](docs/finale-dokumentation/Benutzeroberflaeche.png)
 
-| Datei | Bedeutung |
-| :--- | :--- |
-| `DomainEvent.java` | Gemeinsames Interface für Domain Events |
-| `ComplaintCreated.java` | Eine neue Beschwerde wurde erstellt. |
-| `ComplaintStatusChanged.java` | Der Bearbeitungsstatus einer Beschwerde wurde geändert. |
+*Abbildung 4: Benutzeroberfläche mit Beschwerdeformular und verschiedenen Bearbeitungsstatus.*
 
+### 4.3 Teststrategie und Softwarequalität
 
-Die Datei `DomainEventHandler.java` definiert die Schnittstelle zur Verarbeitung von Ereignissen, während die Datei `LoggingDomainEventHandler.java` die Ereignisse verarbeitet und Informationen dazu in der Konsole ausgibt. Die erzeugten Ereignisse werden nach ihrer Verarbeitung aus der jeweiligen Beschwerde entfernt.
+Die Entwicklung der zentralen Domänenlogik orientierte sich am Test-Driven-Development-Ansatz (TDD).
+Mithilfe von JUnit 5 werden insbesondere die folgenden Bereiche automatisiert getestet:
 
-### 6.7 Dependency Injection und AOP
-
-Für die Konfiguration der Abhängigkeiten wird Spring verwendet.
-
-Die Datei `AopConfig.java` konfiguriert den Spring Application Context und stellt die benötigten Komponenten bereit.
-
-Die Datei `LoggingAspect.java` enthält die aspektorientierte Protokollierung.
-
-Dabei werden zwei Arten von Ereignissen protokolliert:
-- `@Before`: Protokolliert den Aufruf von Methoden des `BeschwerdeService`.
-- `@AfterThrowing`: Protokolliert Ausnahmen, die innerhalb dieser Methoden auftreten.
-
-Dadurch wird die Protokollierung von der eigentlichen Anwendungslogik getrennt.
-
-## 7. Zusammenarbeit der Komponenten
-
-## 8. Qualitätssicherung und Tests
-
-### 8.1 Automatisierte Tests
-
-Für die Qualitätssicherung werden automatisierte Tests mit JUnit 5 eingesetzt.
-
-Die Tests überprüfen unter anderem:
-- Erstellung von Beschwerden
-- Validierung der Eingaben
-- Erlaubte und nicht erlaubte Statusänderungen
-- Erzeugung von Domain Events
-- Verarbeitung von Domain Events
+- Erstellung und Validierung von Beschwerden
+- Zulässige und unzulässige Statusänderungen
+- Erzeugung und Verarbeitung von Domain Events
 - Speicherung und Abruf von Beschwerden
-- Funktionen des Beschwerde-Services
+- HTTP-Schnittstellen
+- Gruppierung und Filterung von Beschwerden
 
-Die Tests befinden sich unter `src/test/java`.
+JaCoCo dient zur Messung der Testabdeckung. Durch zusätzliche HTTP-Integrationstests konnte die Instruction Coverage in Übung 5 von 39,72 % auf 90,11 % gesteigert werden. Die automatisierte CI-Pipeline überprüft den Build und die Tests bei Änderungen am Repository. Die Benutzeroberfläche wurde zusätzlich manuell im Browser getestet.
 
-### 8.2 Testabdeckung mit JaCoCo
+## 5. LLM-Integration
 
-Zur Messung der Testabdeckung wird JaCoCo verwendet.
+Während der Projektentwicklung wurden die Large Language Models (LLMs) ChatGPT und Claude unterstützend eingesetzt. Die wichtigsten Einsatzbereiche waren:
 
-Der Bericht wird beim Maven-Befehl `mvn clean verify` erzeugt und befindet sich anschließend unter:
+- Analyse und Optimierung der Softwarearchitektur
+- Generierung und Erweiterung von JUnit-Testfällen
+- Unterstützung bei der Backend- und Frontend-Entwicklung
+- Analyse technischer Schulden und Softwaremetriken
+- Integration von AOP und funktionaler Programmierung
+- Fehlersuche anhand von CI-Protokollen
 
-```text
-target/site/jacoco/index.html
-```
+Ein konkreter Mehrwert zeigte sich bei der testgetriebenen Entwicklung des Complaint-Aggregates. Mithilfe von Claude wurden geeignete Testfälle und Verbesserungen der Domänenlogik identifiziert. ChatGPT unterstützte unter anderem die Entwicklung der HTTP-Integrationstests sowie die Umsetzung funktionaler Collection Operationen. Die generierten Vorschläge wurden kritisch bewertet, an die bestehende Projektarchitektur angepasst und durch automatisierte Tests sowie manuelle Funktionstests überprüft. Nicht alle Vorschläge wurden übernommen, um unnötige Komplexität zu vermeiden. Der LLM-Einsatz reduzierte den Entwicklungsaufwand, ersetzte jedoch weder das eigene Verständnis des Codes noch dessen technische Überprüfung.
 
-Der Bericht zeigt unter anderem die Abdeckung von Anweisungen und Verzweigungen. Die konkreten Werte können anhand des jeweils aktuellen Berichts ergänzt werden.
+## 6. Technische Herausforderungen
 
-### 8.3 Softwaremetriken
+### Testbarkeit des HTTP-Servers
 
-Zur Untersuchung der Codequalität wurde die Erweiterung *Java Metrics* in Visual Studio Code verwendet.
+Durch die Erweiterung der Anwendung um einen HTTP-Server sank zunächst die gesamte Testabdeckung. Der Server wurde refaktorisiert, sodass er innerhalb automatisierter JUnit-Tests gestartet und beendet werden kann. Zusätzliche Integrationstests verbesserten die Testabdeckung.
 
-Dabei wurden unter anderem folgende Kennzahlen betrachtet:
-- Lines of Code (LOC)
-- Halstead Length
-- Halstead Vocabulary
-- Halstead Volume
-- Halstead Difficulty
+### Integration von Spring AOP
 
-Die Ergebnisse wurden dokumentiert und hinsichtlich der Verständlichkeit und Komplexität des Codes bewertet.
+Eine Herausforderung bestand darin, die aspektorientierte Protokollierung in die bestehende Java-Architektur zu integrieren. Durch die Konfiguration des Spring
+Application Contexts und die Verwendung eines Spring-AOP-Proxys konnten Methodenaufrufe und Ausnahmen unabhängig von der Geschäftslogik protokolliert werden.
 
-### 8.4 Technische Schulden
+### Fehlererkennung durch Continuous Integration
 
-Die vorhandenen Backend-Dateien wurden manuell auf mögliche technische Schulden untersucht. Zusätzlich wurden Vorschläge eines Large Language Models eingeholt und bewertet.
+Bei der Ergänzung funktionaler Collection-Operationen in Übung 7 trat ein Kompilierungsfehler durch falsch positionierte geschweifte Klammern in der Testklasse auf. Der Fehler wurde durch die CI-Pipeline erkannt, anhand der Fehlermeldungen analysiert und behoben. Der anschließende CI-Durchlauf war erfolgreich.
 
-Dabei wurden unter anderem folgende Punkte betrachtet:
-- Verwendung von festen Zahlenwerten innerhalb der Validierung
-- Direkter Aufruf von `LocalDateTime.now()`
-- Möglichkeiten zur weiteren Verbesserung der Testbarkeit
+## 7. Projektabschluss und Reflexion
 
-Die vorgeschlagenen Änderungen wurden kritisch bewertet. Nicht jede mögliche Verbesserung wurde übernommen, da die bestehende Implementierung für den aktuellen Projektumfang ausreichend ist.
+### 7.1 Erreichte Meilensteine
 
-### 8.5 Funktionale Programmierung
+Beide priorisierten Domain Events, `ComplaintCreated` und `ComplaintStatusChanged`, wurden erfolgreich implementiert und in die Benutzeroberfläche integriert.
 
-Im Rahmen der Weiterentwicklung wurden ausgewählte Stellen mithilfe funktionaler Programmierung überarbeitet.
+Weitere erreichte Meilensteine sind:
 
-Dabei kamen unter anderem folgende Konzepte zum Einsatz:
-- Stream API zur Verarbeitung von Collections
-- Method References zur kompakteren Übergabe von Methoden
-- Functional Interfaces zur Definition funktionaler Schnittstellen
-- `Optional<T>` zur Darstellung möglicherweise fehlender Rückgabewerte
+- Umsetzung einer modularen DDD-orientierten Architektur
+- Entwicklung einer funktionsfähigen Webanwendung
+- Einrichtung einer automatisierten CI-Pipeline
+- Implementierung automatisierter Tests und Coverage-Messung
+- Integration von Domain Events und Spring AOP
+- Anwendung funktionaler Programmierkonzepte
 
-Beispiele aus dem Backend:
-- Verarbeitung von Domain Events mit `forEach(eventHandler::handle)`
-- Abrufen aller Beschwerden mit `stream().toList()`
-- Verarbeitung von Formulardaten mit `Arrays.stream()` und `Collectors.toMap()`
+Aufgrund der reduzierten Teamgröße wurde der Projektumfang auf die zentralen Geschäftsprozesse
+beschränkt. Eine vollständige Benutzer- und Rollenverwaltung, eine Kommentarfunktion, eine persistente Datenbank sowie ein automatisiertes Deployment wurden nicht umgesetzt.
 
-`Optional<Complaint>` war bereits in der Repository- und Service-Implementierung vorhanden und wird zur Behandlung möglicherweise nicht gefundener Beschwerden verwendet.
+### 7.2 Technische Innovationen
 
-## 9. Build, Installation und Ausführung
+Besonders hervorzuheben ist die Kombination aus Domain-Driven Design, ereignisorientierter Verarbeitung, aspektorientierter Programmierung und funktionalen
+Programmierkonzepten innerhalb einer gemeinsamen Softwarearchitektur. Diese Ansätze unterstützen die Modularität, Wartbarkeit und Erweiterbarkeit der Anwendung.
 
-### 9.1 Voraussetzungen
+### 7.3 Lessons Learned und Fazit
 
-Für die Entwicklung und Ausführung werden folgende Programme benötigt:
-- Java Development Kit 17
-- Apache Maven
-- Visual Studio Code
-- Git
-
-### 9.2 Projekt bauen und testen
-
-Die Maven-Befehle müssen im Verzeichnis `cityfeedback` ausgeführt werden.
-
-Tests ausführen:
-
-```bash
-mvn test
-```
-
-Projekt vollständig bereinigen, bauen und überprüfen:
-
-```bash
-mvn clean verify
-```
-
-### 9.3 Backend starten
-
-Zunächst können die benötigten Abhängigkeiten und das Projekt kompiliert werden:
-
-```bash
-mvn clean compile dependency:build-classpath "-Dmdep.outputFile=classpath.txt"
-```
-
-Anschließend kann der Server unter Windows mit folgendem Befehl gestartet werden:
-
-```powershell
-java -cp "target/classes;\$((Get-Content classpath.txt -Raw).Trim())" cityfeedback.complaint.api.BeschwerdeServer
-```
-
-Nach dem Start ist der Server unter Port `8080` erreichbar.
-
-## 10. Projektorganisation und Zusammenarbeit
-
-## 11. Grenzen, Fazit und Ausblick
-
-## 12. Anhang
+Im Rahmen des Projekts haben wir gelernt, moderne Softwareentwicklungsmethoden praktisch einzusetzen und miteinander zu kombinieren.
+Insbesondere die Trennung fachlicher und technischer Verantwortlichkeiten, das testgetriebene Vorgehen und die automatisierte Qualitätssicherung haben sich als wertvoll erwiesen. Der Einsatz von LLMs konnte die Entwicklung beschleunigen, erforderte jedoch eine kritische Bewertung und eigenständige Überprüfung der vorgeschlagenen Lösungen. Insgesamt wurde trotz des reduzierten Projektumfangs eine funktionsfähige und erweiterbare Anwendung entwickelt, die eine Grundlage für weitere Funktionalitäten bietet.
