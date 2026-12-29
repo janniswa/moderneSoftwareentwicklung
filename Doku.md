@@ -102,6 +102,12 @@ Spring ermöglicht die Dependency Injection. Mithilfe von Spring AOP werden Meth
 Durch funktionale Programmierkonzepte wie Streams, Lambda-Ausdrücke und Method References wurden bestehende Implementierungen vereinfacht sowie Funktionen zur
 Gruppierung, Aggregation und Filterung ergänzt.
 
+| Produktivcode | Testcode und Projektdateien |
+|---|---|
+| ![Projektstruktur 1](docs/finale-dokumentation/Projektstruktur-1.png) | ![Projektstruktur 2](docs/finale-dokumentation/Projektstruktur-2.png) |
+
+*Abbildung 3: Projektstruktur von CityFeedback in VS Code.*
+
 ### 4.2 Benutzeroberfläche und Nutzerinteraktion
 
 Die Benutzeroberfläche wurde mit HTML, CSS und JavaScript umgesetzt und kommuniziert über HTTP mit dem Java-Backend.
