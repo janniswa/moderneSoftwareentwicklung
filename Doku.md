@@ -153,117 +153,20 @@ Während der Projektentwicklung wurden die Large Language Models (LLMs) ChatGPT 
 
 Ein konkreter Mehrwert zeigte sich bei der testgetriebenen Entwicklung des Complaint-Aggregates. Mithilfe von Claude wurden geeignete Testfälle und Verbesserungen der Domänenlogik identifiziert. ChatGPT unterstützte unter anderem die Entwicklung der HTTP-Integrationstests sowie die Umsetzung funktionaler Collection Operationen. Die generierten Vorschläge wurden kritisch bewertet, an die bestehende Projektarchitektur angepasst und durch automatisierte Tests sowie manuelle Funktionstests überprüft. Nicht alle Vorschläge wurden übernommen, um unnötige Komplexität zu vermeiden. Der LLM-Einsatz reduzierte den Entwicklungsaufwand, ersetzte jedoch weder das eigene Verständnis des Codes noch dessen technische Überprüfung.
 
-## 6. Backend
+## 6. Technische Herausforderungen
 
-### 6.1 Aufbau des Backends
+### Testbarkeit des HTTP-Servers
 
-Das Backend befindet sich im Verzeichnis `src/main/java/cityfeedback/complaint`.
+Durch die Erweiterung der Anwendung um einen HTTP-Server sank zunächst die gesamte Testabdeckung. Der Server wurde refaktorisiert, sodass er innerhalb automatisierter JUnit-Tests gestartet und beendet werden kann. Zusätzliche Integrationstests verbesserten die Testabdeckung.
 
-Die Dateien sind in verschiedene Pakete aufgeteilt:
+### Integration von Spring AOP
 
-| Paket | Aufgabe |
-| :--- | :--- |
-| `api` | Bereitstellung der HTTP-Schnittstelle |
-| `application` | Umsetzung der Anwendungslogik |
-| `domain` | Fachliches Modell und Geschäftsregeln |
-| `domain.repository` | Definition des Repository-Interfaces |
-| `infrastructure` | Technische Implementierung der Speicherung |
+Eine Herausforderung bestand darin, die aspektorientierte Protokollierung in die bestehende Java-Architektur zu integrieren. Durch die Konfiguration des Spring
+Application Contexts und die Verwendung eines Spring-AOP-Proxys konnten Methodenaufrufe und Ausnahmen unabhängig von der Geschäftslogik protokolliert werden.
 
-### 6.2 API
+### Fehlererkennung durch Continuous Integration
 
-Die Datei `BeschwerdeServer.java` stellt den HTTP-Server bereit. Dafür wird der in Java enthaltene `HttpServer` verwendet.
-
-Folgende Endpunkte sind implementiert:
-
-| HTTP-Methode | Endpunkt | Funktion |
-| :--- | :--- | :--- |
-| `GET` | `/api/beschwerden` | Alle Beschwerden abrufen |
-| `POST` | `/api/beschwerden` | Eine neue Beschwerde erstellen |
-
-Beim Erstellen einer Beschwerde werden die Formulardaten über `application/x-www-form-urlencoded` übertragen. Erwartet werden die Felder `titel`, `beschreibung` und `kategorie`.
-
-Zusätzlich stellt der Server die Datei `index.html` als statische Startseite bereit.
-
-Die API behandelt verschiedene Fehlerfälle:
-- `400 Bad Request`: Ungültige Eingaben
-- `404 Not Found`: Nicht vorhandene Ressource
-- `405 Method Not Allowed`: Nicht unterstützte HTTP-Methode
-- `415 Unsupported Media Type`: Nicht unterstützter Content-Type
-
-Die maximale Größe der Formulardaten ist auf 8192 Bytes begrenzt.
-
-### 6.3 Anwendungslogik
-
-Die Datei `BeschwerdeService.java` enthält die zentrale Anwendungslogik für die Verwaltung von Beschwerden.
-
-Zu den Aufgaben gehören:
-- Erstellen und Speichern von Beschwerden
-- Abrufen aller Beschwerden
-- Abrufen einer einzelnen Beschwerde anhand ihrer ID
-- Ändern des Bearbeitungsstatus
-- Verarbeiten der erzeugten Domain Events
-
-Der Service verwendet das Repository-Interface und einen Domain-Event-Handler. Dadurch ist die Anwendungslogik nicht direkt von der konkreten Speicherimplementierung abhängig.
-
-### 6.4 Fachliches Modell
-
-Die Datei `Complaint.java` enthält das fachliche Modell einer Beschwerde.
-
-Eine Beschwerde besitzt folgende Attribute:
-
-| Attribut | Datentyp | Beschreibung |
-| :--- | :--- | :--- |
-| `id` | `String` | Eindeutige ID der Beschwerde |
-| `citizenId` | `String` | ID der erstellenden Person |
-| `title` | `String` | Titel der Beschwerde |
-| `description` | `String` | Beschreibung des Anliegens |
-| `category` | `String` | Kategorie der Beschwerde |
-| `status` | `ComplaintStatus` | Aktueller Bearbeitungsstatus |
-| `createdAt` | `LocalDateTime` | Erstellungszeitpunkt |
-
-Die Datei `ComplaintStatus.java` definiert die möglichen Bearbeitungsstatus:
-- `OPEN`: Die Beschwerde wurde erstellt und ist noch offen.
-- `IN_PROGRESS`: Die Beschwerde wird bearbeitet.
-- `RESOLVED`: Die Beschwerde wurde abgeschlossen.
-
-Die fachlichen Regeln und Validierungen sind im Domänenmodell umgesetzt. Dazu gehören unter anderem die Prüfung auf leere Eingaben und die Einhaltung von Mindestlängen.
-
-### 6.5 Repository und Speicherung
-
-Die Datei `ComplaintRepository.java` definiert die Schnittstelle für den Zugriff auf Beschwerden.
-
-Die Datei `BeschwerdeSpeicher.java` enthält die konkrete Implementierung. Die Beschwerden werden aktuell in einer `ConcurrentHashMap` gespeichert.
-
-Die Speicherung erfolgt ausschließlich im Arbeitsspeicher. Nach einem Neustart des Servers sind die gespeicherten Beschwerden daher nicht mehr vorhanden.
-
-### 6.6 Domain Events
-
-Das Backend verwendet Domain Events, um wichtige fachliche Ereignisse abzubilden.
-
-Die folgenden Ereignisse sind implementiert:
-
-| Datei | Bedeutung |
-| :--- | :--- |
-| `DomainEvent.java` | Gemeinsames Interface für Domain Events |
-| `ComplaintCreated.java` | Eine neue Beschwerde wurde erstellt. |
-| `ComplaintStatusChanged.java` | Der Bearbeitungsstatus einer Beschwerde wurde geändert. |
-
-
-Die Datei `DomainEventHandler.java` definiert die Schnittstelle zur Verarbeitung von Ereignissen, während die Datei `LoggingDomainEventHandler.java` die Ereignisse verarbeitet und Informationen dazu in der Konsole ausgibt. Die erzeugten Ereignisse werden nach ihrer Verarbeitung aus der jeweiligen Beschwerde entfernt.
-
-### 6.7 Dependency Injection und AOP
-
-Für die Konfiguration der Abhängigkeiten wird Spring verwendet.
-
-Die Datei `AopConfig.java` konfiguriert den Spring Application Context und stellt die benötigten Komponenten bereit.
-
-Die Datei `LoggingAspect.java` enthält die aspektorientierte Protokollierung.
-
-Dabei werden zwei Arten von Ereignissen protokolliert:
-- `@Before`: Protokolliert den Aufruf von Methoden des `BeschwerdeService`.
-- `@AfterThrowing`: Protokolliert Ausnahmen, die innerhalb dieser Methoden auftreten.
-
-Dadurch wird die Protokollierung von der eigentlichen Anwendungslogik getrennt.
+Bei der Ergänzung funktionaler Collection-Operationen in Übung 7 trat ein Kompilierungsfehler durch falsch positionierte geschweifte Klammern in der Testklasse auf. Der Fehler wurde durch die CI-Pipeline erkannt, anhand der Fehlermeldungen analysiert und behoben. Der anschließende CI-Durchlauf war erfolgreich.
 
 ## 7. Zusammenarbeit der Komponenten
 
