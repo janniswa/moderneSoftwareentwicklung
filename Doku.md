@@ -122,6 +122,10 @@ Der zentrale Nutzerinteraktionsfluss umfasst:
 
 Die Beschwerdeübersicht wird nach Änderungen automatisch aktualisiert. Fehlermeldungen informieren über ungültige Eingaben oder fehlgeschlagene Anfragen.
 
+![Benutzeroberfläche](docs/finale-dokumentation/Benutzeroberflaeche.png)
+
+*Abbildung 4: Benutzeroberfläche mit Beschwerdeformular und verschiedenen Bearbeitungsstatus.*
+
 ### 4.3 Teststrategie und Softwarequalität
 
 Die Entwicklung der zentralen Domänenlogik orientierte sich am Test-Driven-Development-Ansatz (TDD).
