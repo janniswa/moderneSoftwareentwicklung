@@ -140,7 +140,18 @@ Mithilfe von JUnit 5 werden insbesondere die folgenden Bereiche automatisiert ge
 
 JaCoCo dient zur Messung der Testabdeckung. Durch zusätzliche HTTP-Integrationstests konnte die Instruction Coverage in Übung 5 von 39,72 % auf 90,11 % gesteigert werden. Die automatisierte CI-Pipeline überprüft den Build und die Tests bei Änderungen am Repository. Die Benutzeroberfläche wurde zusätzlich manuell im Browser getestet.
 
-## 5. Frontend
+## 5. LLM-Integration
+
+Während der Projektentwicklung wurden die Large Language Models (LLMs) ChatGPT und Claude unterstützend eingesetzt. Die wichtigsten Einsatzbereiche waren:
+
+- Analyse und Optimierung der Softwarearchitektur
+- Generierung und Erweiterung von JUnit-Testfällen
+- Unterstützung bei der Backend- und Frontend-Entwicklung
+- Analyse technischer Schulden und Softwaremetriken
+- Integration von AOP und funktionaler Programmierung
+- Fehlersuche anhand von CI-Protokollen
+
+Ein konkreter Mehrwert zeigte sich bei der testgetriebenen Entwicklung des Complaint-Aggregates. Mithilfe von Claude wurden geeignete Testfälle und Verbesserungen der Domänenlogik identifiziert. ChatGPT unterstützte unter anderem die Entwicklung der HTTP-Integrationstests sowie die Umsetzung funktionaler Collection Operationen. Die generierten Vorschläge wurden kritisch bewertet, an die bestehende Projektarchitektur angepasst und durch automatisierte Tests sowie manuelle Funktionstests überprüft. Nicht alle Vorschläge wurden übernommen, um unnötige Komplexität zu vermeiden. Der LLM-Einsatz reduzierte den Entwicklungsaufwand, ersetzte jedoch weder das eigene Verständnis des Codes noch dessen technische Überprüfung.
 
 ## 6. Backend
 
